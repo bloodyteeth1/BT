@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BloodyTeeth — Advanced Software</title>
+  <meta name="description" content="Премиальный софт от BloodyTeeth. Читы, моды и утилиты.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       ПЕРЕМЕННЫЕ И БАЗА
+       ========================================= */
+    :root {
+      --bg-base: #050505;
+      --bg-surface: #0a0a0c;
+      --bg-surface-hover: #121216;
+      
+      --text-main: #ffffff;
+      --text-muted: #8a8a93;
+      --text-dark: #3f3f46;
+      
+      --accent: #ff2a55; 
+      --accent-glow: rgba(255, 42, 85, 0.25);
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      
+      --font-sans: 'Inter', sans-serif;
+      --font-serif: 'Playfair Display', serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      
+      --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Сетка на фоне */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: center top;
+      mask-image: radial-gradient(circle at 50% 0%, black 20%, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at 50% 0%, black 20%, transparent 80%);
+      pointer-events: none;
+    }
+
+    /* Canvas для погоды */
+    #weather-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    
+    /* Анимации при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       ВИДЖЕТ ПОГОДЫ (Маленький и аккуратный)
+       ========================================= */
+    .weather-widget {
+      position: fixed;
+      top: 84px;
+      left: 24px;
+      z-index: 50;
+      display: flex;
+      gap: 4px;
+      background: rgba(10, 10, 12, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      opacity: 0.4;
+      transition: all var(--transition);
+    }
+
+    .weather-widget:hover {
+      opacity: 1;
+      background: rgba(10, 10, 12, 0.8);
+      transform: scale(1.05);
+    }
+
+    .weather-btn {
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s;
+      filter: grayscale(1);
+      opacity: 0.7;
+    }
+
+    .weather-btn:hover {
+      filter: grayscale(0);
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .weather-btn.active {
+      background: rgba(255, 42, 85, 0.2);
+      filter: grayscale(0);
+      opacity: 1;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* =========================================
+       ШАПКА
+       ========================================= */
+    .site-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(5, 5, 5, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .logo {
+      font-weight: 600;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo svg { width: 20px; height: 20px; }
+
+    .nav-links { display: flex; gap: 32px; }
+    .nav-link {
+      font-size: 0.9rem; font-weight: 500; color: var(--text-muted);
+      transition: color var(--transition);
+    }
+    .nav-link:hover { color: var(--text-main); }
+
+    .header-btn {
+      padding: 8px 20px;
+      background: #fff;
+      color: #000;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: transform var(--transition);
+    }
+    .header-btn:hover { transform: translateY(-2px); }
+
+    /* =========================================
+       HERO SECTION
+       ========================================= */
+    .hero {
+      padding: 180px 24px 80px;
+      text-align: center;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .floating-ui {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dark);
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite;
+    }
+    .fui-1 { top: 200px; left: 0px; text-align: left; }
+    .fui-2 { top: 150px; right: 0px; text-align: right; }
+    .fui-3 { top: 400px; left: 50px; }
+    .fui-4 { top: 450px; right: 50px; text-align: right; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50% { transform: translateY(-15px); opacity: 1; color: var(--accent); }
+    }
+
+    .hero-subtitle-top {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(3.5rem, 7vw, 6.5rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 36px;
+      background: #fff;
+      color: #000;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all var(--transition);
+    }
+    .btn-main:hover {
+      background: #f0f0f0;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
+    }
+
+    /* =========================================
+       СЕКЦИЯ ПРОЕКТОВ
+       ========================================= */
+    .section { padding: 100px 24px; max-width: 1300px; margin: 0 auto; }
+    
+    .section-header { text-align: center; margin-bottom: 60px; }
+    .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 500; margin-bottom: 16px; }
+    .section-desc { color: var(--text-muted); font-size: 1.05rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 42, 85, 0.08), transparent 40%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .card:hover::before { opacity: 1; }
+
+    .card:hover {
+      border-color: rgba(255, 42, 85, 0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.01);
+    }
+
+    .card-title { font-weight: 600; font-size: 1.1rem; }
+    .card-tags { display: flex; gap: 6px; }
+    .tag {
+      font-family: var(--font-mono); font-size: 0.65rem; padding: 4px 8px;
+      border-radius: 4px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color);
+    }
+
+    .card-body { padding: 20px; flex-grow: 1; }
+    .card-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+    
+    .card-meta {
+      display: flex; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
+      padding-top: 12px; border-top: 1px dashed var(--border-color);
+    }
+
+    .card-footer { padding: 0 20px 20px; }
+    .card-btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px;
+      background: #fff; color: #000;
+      border-radius: 6px; font-weight: 600; font-size: 0.9rem;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .card-btn:hover { background: #e0e0e0; }
+
+    /* =========================================
+       КОНТАКТЫ И FAQ
+       ========================================= */
+    .support-layout {
+      display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px;
+    }
+
+    .contact-card {
+      display: flex; align-items: center; gap: 16px; padding: 16px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); transition: all 0.2s; margin-bottom: 16px;
+    }
+    .contact-card:hover { border-color: var(--border-hover); background: var(--bg-surface-hover); }
+    
+    .contact-avatar { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; }
+
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .faq-item {
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); overflow: hidden; transition: 0.3s;
+    }
+    .faq-question {
+      padding: 16px; font-size: 0.9rem; font-weight: 500; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .faq-answer {
+      max-height: 0; overflow: hidden; padding: 0 16px;
+      font-size: 0.85rem; color: var(--text-muted); transition: 0.3s;
+    }
+    .faq-item.active { border-color: var(--accent); }
+    .faq-item.active .faq-answer { max-height: 150px; padding-bottom: 16px; }
+    .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); }
+
+    /* Футер */
+    .site-footer {
+      border-top: 1px solid var(--border-color);
+      padding: 60px 24px 30px; text-align: center; color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 992px) {
+      .floating-ui { display: none; }
+      .support-layout { grid-template-columns: 1fr; }
+      .weather-widget { top: auto; bottom: 24px; left: 24px; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas для погоды -->
+  <canvas id="weather-canvas"></canvas>
+
+  <!-- Уменьшенный виджет погоды -->
+  <div class="weather-widget">
+    <button class="weather-btn active" data-weather="none" title="Выключить">🚫</button>
+    <button class="weather-btn" data-weather="sunny" title="Солнце">☀️</button>
+    <button class="weather-btn" data-weather="rain" title="Дождь">🌧️</button>
+    <button class="weather-btn" data-weather="snow" title="Снег">❄️</button>
+    <button class="weather-btn" data-weather="spring" title="Весна">🌸</button>
+    <button class="weather-btn" data-weather="autumn" title="Осень">🍂</button>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 12l10 10 10-10L12 2z"></path></svg>
+        BloodyTeeth
+      </a>
+      <nav class="nav-links">
+        <a href="#projects" class="nav-link">Проекты</a>
+        <a href="#support" class="nav-link">Поддержка</a>
+      </nav>
+      <a href="https://t.me/The_bloody_canal" target="_blank" class="header-btn">Наш Канал</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Главный экран -->
+    <section class="hero">
+      <div class="floating-ui fui-1">
+        SYS_VER: 2.5.0<br>
+        STATUS: UNDETECTED<br>
+        USER: ADMIN
+      </div>
+      <div class="floating-ui fui-2">
+        PING: 12 MS<br>
+        FPS: 240<br>
+        MEM: 124 MB
+      </div>
+      <div class="floating-ui fui-3">
+        [ X: 146 Y: 80 Z: 812 ]
+      </div>
+      <div class="floating-ui fui-4">
+        [ SERVER: RU-01 ]<br>
+        [ ONLINE: 4,120 ]
+      </div>
+
+      <div class="hero-subtitle-top reveal">Exclusive Client Mods</div>
+      <h1 class="hero-title reveal" style="transition-delay: 0.1s;">BloodyTeeth<br>raises the bar</h1>
+      <p class="hero-desc reveal" style="transition-delay: 0.2s;">Современный софт с плавной производительностью, чистым визуалом и максимальным комфортом для геймплея.</p>
+      <div class="reveal" style="transition-delay: 0.3s;">
+        <a href="#projects" class="btn-main">Изучить проекты →</a>
+      </div>
+    </section>
+
+    <!-- Секция проектов -->
+    <section id="projects" class="section reveal">
+      <div class="section-header">
+        <h2 class="section-title">Наши проекты</h2>
+        <p class="section-desc">Скачивайте актуальные версии софта. Все файлы проверены на вирусы.</p>
+      </div>
+      <div class="grid" id="projects-grid">
+        <!-- Рендерится из JS -->
+      </div>
+    </section>
+
+    <!-- Секция поддержки и контактов -->
+    <section id="support" class="section reveal">
+      <div class="section-header" style="text-align: left; margin-bottom: 40px;">
+        <h2 class="section-title">Нужна помощь?</h2>
+        <p class="section-desc">Ответы на частые вопросы. Если чего-то не хватает — напишите нам.</p>
+      </div>
+
+      <div class="support-layout">
+        <div>
+          <a href="https://t.me/BloodyTeeth1" target="_blank" class="contact-card">
+            <img src="https://ui-avatars.com/api/?name=BT&background=1e1e24&color=ff2a55&rounded=true&size=100" alt="Author" class="contact-avatar">
+            <div>
+              <h4 style="font-size: 1rem;">Связаться с автором</h4>
+              <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">@BloodyTeeth1</p>
+            </div>
+          </a>
+
+          <a href="https://t.me/The_bloody_canal" target="_blank" class="contact-card">
+            <img src="https://ui-avatars.com/api/?name=Canal&background=1e1e24&color=ff2a55&rounded=true&size=100" alt="Channel" class="contact-avatar">
+            <div>
+              <h4 style="font-size: 1rem;">Telegram Канал</h4>
+              <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">@The_bloody_canal</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <div class="faq-question">Как установить мод? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Скачайте .jar файл и переместите его в папку <code>.minecraft/mods</code>. Убедитесь, что у вас установлен Forge или Fabric.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">Браузер блокирует EXE <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Это нормально. Браузеры (Chrome, Firefox) всегда пугают при скачивании .exe. Нажмите "Сохранить" в загрузках.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">Антивирус ругается <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Из-за специфики софта (инжекты в процессы игры) Windows Defender может выдавать ложное срабатывание. Добавьте в исключения.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question">Где взять обход? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Актуальные обходы и инструкции публикуются в нашем Telegram-канале. Обязательно подпишитесь.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; <span id="year"></span> BloodyTeeth. Designed for performance.</p>
+  </footer>
+
+  <script>
+    'use strict';
+
+    // ==========================================
+    // ДАННЫЕ ПРОЕКТОВ
+    // ==========================================
+    const PROJECTS_DATA = [
+      {
+        title: "Bloody Teeth Menu",
+        desc: "Расширенное меню с продвинутыми настройками. Плавная работа, кастомизация интерфейса и стабильный инжект.",
+        tags: ["Windows", "EXE"],
+        link: "files/blooth_teeth_menu.exe",
+        size: "92 MB",
+        version: "v2.4.1"
+      },
+      {
+        title: "Discrod",
+        desc: "Кастомный клиент для общения. Быстрый запуск, минималистичный дизайн и стабильная работа без зависаний.",
+        tags: ["Windows", "EXE"],
+        link: "files/discrod.exe",
+        size: "30 MB",
+        version: "v1.0.0"
+      },
+      {
+        title: "UtilMod (Aficks 26.2)",
+        desc: "Продвинутая модификация для Minecraft. Оптимизация FPS, новые визуальные эффекты и расширенный геймплей.",
+        tags: ["Minecraft", "JAR", "Fabric"],
+        link: "files/utilmod-1.0.0.jar",
+        size: "366 KB",
+        version: "v1.0.0"
+      }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('year').textContent = new Date().getFullYear();
+      renderProjects();
+      initAccordion();
+      initScrollReveal();
+      initSpotlight();
+      initWeather();
+    });
+
+    function renderProjects() {
+      const grid = document.getElementById('projects-grid');
+      grid.innerHTML = PROJECTS_DATA.map(project => `
+        <a href="${project.link}" download class="card">
+          <div class="card-header">
+            <div class="card-title">${project.title}</div>
+            <div class="card-tags">
+              ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="card-desc">${project.desc}</p>
+            <div class="card-meta">
+              <span>SIZE: ${project.size}</span>
+              <span>VER: ${project.version}</span>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Скачать файл
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function initAccordion() {
+      document.querySelectorAll('.faq-question').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.parentElement;
+          const isActive = item.classList.contains('active');
+          document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+          if (!isActive) item.classList.add('active');
+        });
+      });
+    }
+
+    function initScrollReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    function initSpotlight() {
+      document.querySelectorAll('.card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    // ==========================================
+    // ПРОКАЧАННАЯ СИСТЕМА ПОГОДЫ
+    // ==========================================
+    function initWeather() {
+      const canvas = document.getElementById('weather-canvas');
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+      let currentMode = 'none';
+      const mouse = { x: -1000, y: -1000 };
+
+      // Настройки эффектов
+      const modes = {
+        none: { count: 0 },
+        sunny: { count: 60, colors: ['rgba(255, 200, 50, 0.15)', 'rgba(255, 150, 50, 0.1)'], baseSize: 3, speedY: -0.5 },
+        rain: { count: 250, colors: ['rgba(150, 200, 255, 0.5)'], baseSize: 1, speedY: 25 },
+        snow: { count: 150, colors: ['rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.5)'], baseSize: 3, speedY: 2 },
+        spring: { count: 80, colors: ['rgba(255, 150, 200, 0.8)', 'rgba(255, 180, 220, 0.6)'], baseSize: 4, speedY: 2 },
+        autumn: { count: 80, colors: ['rgba(255, 100, 50, 0.8)', 'rgba(200, 150, 0, 0.7)', 'rgba(180, 50, 20, 0.8)'], baseSize: 4, speedY: 2.5 }
+      };
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      class Particle {
+        constructor() {
+          this.reset(true);
+        }
+
+        reset(initial = false) {
+          this.x = Math.random() * width;
+          this.y = initial ? Math.random() * height : -50;
+          this.z = Math.random() * 0.5 + 0.5; // Глубина (влияет на размер и скорость)
+          
+          const config = modes[currentMode];
+          this.size = (Math.random() * config.baseSize + 1) * this.z;
+          this.color = config.colors[Math.floor(Math.random() * config.colors.length)];
+          this.speedY = (Math.random() * config.speedY + 1) * this.z;
+          this.speedX = (Math.random() - 0.5) * 2;
+          
+          this.angle = Math.random() * Math.PI * 2;
+          this.spin = (Math.random() - 0.5) * 0.1;
+          
+          // Для дождя
+          this.length = Math.random() * 20 + 10;
+        }
+
+        update() {
+          const config = modes[currentMode];
+
+          if (currentMode === 'rain') {
+            // Косой дождь (ветер)
+            this.y += this.speedY;
+            this.x -= this.speedY * 0.3; // Ветер влево
+          } 
+          else if (currentMode === 'snow') {
+            this.y += this.speedY;
+            this.x += Math.sin(this.angle) * 1.5 * this.z; // Плавное покачивание
+            this.angle += this.spin * 0.5;
+          } 
+          else if (currentMode === 'sunny') {
+            this.y -= this.speedY * 0.3; // Пыль летит вверх
+            this.x += Math.sin(this.angle) * 0.5;
+            this.angle += this.spin;
+          } 
+          else if (currentMode === 'spring' || currentMode === 'autumn') {
+            this.y += this.speedY;
+            this.x += Math.sin(this.angle) * 2.5; // Листья сильно качает
+            this.angle += this.spin * 2;
+          }
+
+          // Взаимодействие с мышкой (разлетаются)
+          const dx = this.x - mouse.x;
+          const dy = this.y - mouse.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 150) {
+            const force = (150 - dist) / 150;
+            this.x += (dx / dist) * force * 5;
+            this.y += (dy / dist) * force * 5;
+          }
+
+          // Если вышла за границы, сбрасываем наверх
+          if (this.y > height + 50 || this.y < -50 || this.x < -50 || this.x > width + 50) {
+            this.reset();
+          }
+        }
+
+        draw() {
+          ctx.fillStyle = this.color;
+          ctx.strokeStyle = this.color;
+
+          if (currentMode === 'rain') {
+            // Дождь рисуем линиями
+            ctx.lineWidth = this.size;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y);
+            ctx.lineTo(this.x - this.speedY * 0.3 * 0.5, this.y - this.length);
+            ctx.stroke();
+          } 
+          else if (currentMode === 'spring' || currentMode === 'autumn') {
+            // Листья и лепестки (овалы)
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate(this.angle);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, this.size * 1.5, this.size, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } 
+          else if (currentMode === 'sunny') {
+            // Бокэ-эффект (свечение)
+            ctx.globalAlpha = this.color.includes('0.15') ? 0.15 : 0.1;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          else {
+            // Снег и прочее (круги)
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function initParticles() {
+        particles = [];
+        const count = modes[currentMode].count;
+        for (let i = 0; i < count; i++) {
+          particles.push(new Particle());
+        }
+      }
+
+      function animate() {
+        // Полная очистка для эффектов погоды
+        ctx.clearRect(0, 0, width, height);
+        
+        if (currentMode !== 'none') {
+          // Сортируем по глубине (z), чтобы передние объекты рисовались поверх задних
+          particles.sort((a, b) => a.z - b.z);
+          
+          particles.forEach(p => {
+            p.update();
+            p.draw();
+          });
+        }
+        requestAnimationFrame(animate);
+      }
+
+      // Обработка кнопок
+      document.querySelectorAll('.weather-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMode = btn.dataset.weather;
+          initParticles();
+        });
+      });
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+      window.addEventListener('mouseout', () => { mouse.x = -1000; mouse.y = -1000; });
+      
+      resize();
+      initParticles();
+      animate();
+    }
+  </script>
+</body>
+</html>

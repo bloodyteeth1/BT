@@ -94,7 +94,7 @@
     }
 
     /* =========================================
-       ВИДЖЕТ ПОГОДЫ (Маленький и аккуратный)
+       ВИДЖЕТ ПОГОДЫ
        ========================================= */
     .weather-widget {
       position: fixed;
@@ -408,7 +408,7 @@
   <!-- Canvas для погоды -->
   <canvas id="weather-canvas"></canvas>
 
-  <!-- Уменьшенный виджет погоды -->
+  <!-- Виджет погоды -->
   <div class="weather-widget">
     <button class="weather-btn active" data-weather="none" title="Выключить">🚫</button>
     <button class="weather-btn" data-weather="sunny" title="Солнце">☀️</button>
@@ -528,14 +528,14 @@
     'use strict';
 
     // ==========================================
-    // ДАННЫЕ ПРОЕКТОВ
+    // ДАННЫЕ ПРОЕКТОВ (Обновлены ссылки на GitHub Releases)
     // ==========================================
     const PROJECTS_DATA = [
       {
         title: "Bloody Teeth Menu",
         desc: "Расширенное меню с продвинутыми настройками. Плавная работа, кастомизация интерфейса и стабильный инжект.",
         tags: ["Windows", "EXE"],
-        link: "files/blooth_teeth_menu.exe",
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/blooth_teeth_menu.zip",
         size: "92 MB",
         version: "v2.4.1"
       },
@@ -543,7 +543,7 @@
         title: "Discrod",
         desc: "Кастомный клиент для общения. Быстрый запуск, минималистичный дизайн и стабильная работа без зависаний.",
         tags: ["Windows", "EXE"],
-        link: "files/discrod.exe",
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/discrod.zip",
         size: "30 MB",
         version: "v1.0.0"
       },
@@ -551,8 +551,8 @@
         title: "UtilMod (Aficks 26.2)",
         desc: "Продвинутая модификация для Minecraft. Оптимизация FPS, новые визуальные эффекты и расширенный геймплей.",
         tags: ["Minecraft", "JAR", "Fabric"],
-        link: "files/utilmod-1.0.0.jar",
-        size: "366 KB",
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip",
+        size: "0.4 MB",
         version: "v1.0.0"
       }
     ];
@@ -566,10 +566,12 @@
       initWeather();
     });
 
+    // Рендер карточек
     function renderProjects() {
       const grid = document.getElementById('projects-grid');
+      
       grid.innerHTML = PROJECTS_DATA.map(project => `
-        <a href="${project.link}" download class="card">
+        <a href="${project.link}" class="card">
           <div class="card-header">
             <div class="card-title">${project.title}</div>
             <div class="card-tags">
@@ -593,6 +595,7 @@
       `).join('');
     }
 
+    // Аккордеон
     function initAccordion() {
       document.querySelectorAll('.faq-question').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -604,6 +607,7 @@
       });
     }
 
+    // Появление при скролле
     function initScrollReveal() {
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -616,6 +620,7 @@
       document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     }
 
+    // Подсветка карточек за мышкой
     function initSpotlight() {
       document.querySelectorAll('.card').forEach(card => {
         card.addEventListener('mousemove', e => {
@@ -627,7 +632,7 @@
     }
 
     // ==========================================
-    // ПРОКАЧАННАЯ СИСТЕМА ПОГОДЫ
+    // СИСТЕМА ПОГОДЫ (Canvas)
     // ==========================================
     function initWeather() {
       const canvas = document.getElementById('weather-canvas');
@@ -637,7 +642,6 @@
       let currentMode = 'none';
       const mouse = { x: -1000, y: -1000 };
 
-      // Настройки эффектов
       const modes = {
         none: { count: 0 },
         sunny: { count: 60, colors: ['rgba(255, 200, 50, 0.15)', 'rgba(255, 150, 50, 0.1)'], baseSize: 3, speedY: -0.5 },
@@ -660,7 +664,7 @@
         reset(initial = false) {
           this.x = Math.random() * width;
           this.y = initial ? Math.random() * height : -50;
-          this.z = Math.random() * 0.5 + 0.5; // Глубина (влияет на размер и скорость)
+          this.z = Math.random() * 0.5 + 0.5;
           
           const config = modes[currentMode];
           this.size = (Math.random() * config.baseSize + 1) * this.z;
@@ -670,8 +674,6 @@
           
           this.angle = Math.random() * Math.PI * 2;
           this.spin = (Math.random() - 0.5) * 0.1;
-          
-          // Для дождя
           this.length = Math.random() * 20 + 10;
         }
 
@@ -679,27 +681,25 @@
           const config = modes[currentMode];
 
           if (currentMode === 'rain') {
-            // Косой дождь (ветер)
             this.y += this.speedY;
-            this.x -= this.speedY * 0.3; // Ветер влево
+            this.x -= this.speedY * 0.3;
           } 
           else if (currentMode === 'snow') {
             this.y += this.speedY;
-            this.x += Math.sin(this.angle) * 1.5 * this.z; // Плавное покачивание
+            this.x += Math.sin(this.angle) * 1.5 * this.z;
             this.angle += this.spin * 0.5;
           } 
           else if (currentMode === 'sunny') {
-            this.y -= this.speedY * 0.3; // Пыль летит вверх
+            this.y -= this.speedY * 0.3;
             this.x += Math.sin(this.angle) * 0.5;
             this.angle += this.spin;
           } 
           else if (currentMode === 'spring' || currentMode === 'autumn') {
             this.y += this.speedY;
-            this.x += Math.sin(this.angle) * 2.5; // Листья сильно качает
+            this.x += Math.sin(this.angle) * 2.5;
             this.angle += this.spin * 2;
           }
 
-          // Взаимодействие с мышкой (разлетаются)
           const dx = this.x - mouse.x;
           const dy = this.y - mouse.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
@@ -709,7 +709,6 @@
             this.y += (dy / dist) * force * 5;
           }
 
-          // Если вышла за границы, сбрасываем наверх
           if (this.y > height + 50 || this.y < -50 || this.x < -50 || this.x > width + 50) {
             this.reset();
           }
@@ -720,7 +719,6 @@
           ctx.strokeStyle = this.color;
 
           if (currentMode === 'rain') {
-            // Дождь рисуем линиями
             ctx.lineWidth = this.size;
             ctx.beginPath();
             ctx.moveTo(this.x, this.y);
@@ -728,7 +726,6 @@
             ctx.stroke();
           } 
           else if (currentMode === 'spring' || currentMode === 'autumn') {
-            // Листья и лепестки (овалы)
             ctx.save();
             ctx.translate(this.x, this.y);
             ctx.rotate(this.angle);
@@ -738,7 +735,6 @@
             ctx.restore();
           } 
           else if (currentMode === 'sunny') {
-            // Бокэ-эффект (свечение)
             ctx.globalAlpha = this.color.includes('0.15') ? 0.15 : 0.1;
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
@@ -746,7 +742,6 @@
             ctx.globalAlpha = 1;
           }
           else {
-            // Снег и прочее (круги)
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
             ctx.fill();
@@ -763,13 +758,10 @@
       }
 
       function animate() {
-        // Полная очистка для эффектов погоды
         ctx.clearRect(0, 0, width, height);
         
         if (currentMode !== 'none') {
-          // Сортируем по глубине (z), чтобы передние объекты рисовались поверх задних
           particles.sort((a, b) => a.z - b.z);
-          
           particles.forEach(p => {
             p.update();
             p.draw();
@@ -778,7 +770,6 @@
         requestAnimationFrame(animate);
       }
 
-      // Обработка кнопок
       document.querySelectorAll('.weather-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active'));

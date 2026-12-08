@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>BloodyTeeth — Premium Software</title>
-  <meta name="description" content="Эксклюзивный софт и модификации от команды разработчиков BloodyTeeth.">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Шахматы и сеть -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
   <style>
     :root {
@@ -30,12 +33,7 @@
       --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
     body {
@@ -48,28 +46,17 @@
       position: relative;
     }
 
-    /* Оптимизация: заставляем браузер не рендерить то, что за экраном */
-    section {
-      content-visibility: auto;
-      contain-intrinsic-size: 1000px;
-    }
+    section { content-visibility: auto; contain-intrinsic-size: 1000px; }
 
-    /* Шум (Noise) - легкий base64 png вместо тяжелого SVG */
     body::after {
       content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      pointer-events: none;
-      opacity: 0.03;
-      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXWBgYGHh4d5eXlzc3OLi4ubm5uVlZWPj4+NjY19fX2FhYWRkZFtbW1zc3N1dXWDg4N7e3uBgYFJSUk+Pj4AAAAjL7uUAAAAFHRSTlMAsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbEAAAA8SURBVEjH7dQxDgAhDAPB4///6w5pUyJRSsG1sCzLsiwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4C6hQAAGw1p6bAAAAAElFTkSuQmCC");
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
     body::before {
       content: '';
-      position: fixed;
-      inset: 0;
-      z-index: -2;
+      position: fixed; inset: 0; z-index: -2;
       background-image: 
         linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
@@ -78,60 +65,37 @@
     }
 
     .ambient-glow {
-      position: fixed;
-      top: -20vh;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 80vw;
-      height: 60vh;
+      position: fixed; top: -20vh; left: 50%; transform: translateX(-50%);
+      width: 80vw; height: 60vh;
       background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
-      z-index: -1;
-      pointer-events: none;
-      filter: blur(80px);
-      opacity: 0.6;
-      will-change: transform; /* GPU acceleration */
+      z-index: -1; pointer-events: none; filter: blur(80px); opacity: 0.6;
     }
 
-    #weather-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-    }
-
+    #weather-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
     a { color: inherit; text-decoration: none; }
 
     .scroll-progress {
-      position: fixed;
-      top: 0; left: 0;
-      height: 3px;
-      width: 0%;
-      background: var(--accent);
-      z-index: 9999;
-      will-change: width;
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: var(--accent); z-index: 9999;
+      box-shadow: 0 0 10px var(--accent-glow);
     }
 
-    /* ЖИДКОЕ СТЕКЛО */
     .liquid-glass {
       background: var(--bg-surface);
-      backdrop-filter: blur(16px) saturate(200%);
-      -webkit-backdrop-filter: blur(16px) saturate(200%);
+      backdrop-filter: blur(20px) saturate(200%);
+      -webkit-backdrop-filter: blur(20px) saturate(200%);
       border: 1px solid var(--border-subtle);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0,0,0,0.5);
-      position: relative;
-      overflow: hidden;
-      transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
-      will-change: transform, box-shadow;
+      position: relative; overflow: hidden;
+      transition: transform 0.1s ease-out, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+      will-change: transform;
     }
 
     .liquid-glass::before {
       content: '';
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: radial-gradient(800px circle at top left, rgba(255,255,255,0.08), transparent 40%);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.5;
+      pointer-events: none; z-index: 0; opacity: 0.5; transition: opacity var(--transition);
     }
 
     .liquid-glass:hover {
@@ -139,348 +103,212 @@
       background: var(--bg-surface-hover);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 15px 40px rgba(0,0,0,0.7), 0 0 30px var(--accent-glow);
     }
-
+    .liquid-glass:hover::before { opacity: 1; }
     .liquid-glass > * { position: relative; z-index: 1; }
 
-    /* Шапка */
     .site-header {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 48px);
-      max-width: 1200px;
-      z-index: 100;
-      border-radius: var(--radius-pill);
-      padding: 0 8px;
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 48px); max-width: 1200px; z-index: 100;
+      border-radius: var(--radius-pill); padding: 0 8px;
     }
-
-    .header-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      height: 56px;
-      padding: 0 16px;
-    }
-
-    .logo {
-      font-weight: 600;
-      font-size: 1.1rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .header-inner { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 16px; }
+    .logo { font-weight: 600; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
     .logo svg { width: 20px; height: 20px; color: var(--accent); }
-
     .nav-links { display: flex; gap: 32px; }
-    .nav-link {
-      font-size: 0.85rem; font-weight: 500; color: var(--text-muted);
-      transition: color var(--transition);
-    }
+    .nav-link { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); transition: color var(--transition); }
     .nav-link:hover { color: var(--text-main); }
+    .header-btn { padding: 8px 20px; background: var(--text-main); color: var(--bg-base); border-radius: var(--radius-pill); font-size: 0.85rem; font-weight: 600; transition: transform var(--transition); }
 
-    .header-btn {
-      padding: 8px 20px;
-      background: var(--text-main);
-      color: var(--bg-base);
-      border-radius: var(--radius-pill);
-      font-size: 0.85rem;
-      font-weight: 600;
-      transition: transform var(--transition);
-      will-change: transform;
-    }
-
-    .header-btn:hover { transform: scale(1.05); }
-
-    /* Виджет погоды */
     .weather-widget {
-      position: fixed;
-      top: 96px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      display: flex;
-      gap: 4px;
-      padding: 6px;
-      border-radius: var(--radius-pill);
-      opacity: 0.6;
-      transition: opacity var(--transition), transform var(--transition);
+      position: fixed; top: 100px; left: 50%; transform: translateX(-50%);
+      z-index: 50; display: flex; gap: 4px; padding: 6px; border-radius: var(--radius-pill); opacity: 0.4;
+      transition: all var(--transition);
     }
-
     .weather-widget:hover { opacity: 1; transform: translateX(-50%) scale(1.02); }
+    .weather-btn { background: transparent; border: none; font-size: 1rem; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; filter: grayscale(1); transition: 0.2s; }
+    .weather-btn:hover, .weather-btn.active { filter: grayscale(0); background: rgba(255, 42, 85, 0.2); }
 
-    .weather-btn {
-      background: transparent;
-      border: none;
-      font-size: 1rem;
-      cursor: pointer;
-      width: 32px; height: 32px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      transition: all 0.2s;
-      filter: grayscale(1);
+    .hero { padding: 200px 24px 80px; text-align: center; max-width: 1000px; margin: 0 auto; position: relative; }
+
+    .chess-trigger {
+      position: absolute; top: 220px; left: 20px;
+      font-size: 4.5rem; color: var(--accent); cursor: pointer;
+      filter: drop-shadow(0 0 20px var(--accent-glow));
+      transition: all var(--transition);
+      animation: floatPawn 3s ease-in-out infinite;
+      z-index: 10; user-select: none;
+    }
+    .chess-trigger:hover { transform: scale(1.2) rotate(-10deg); filter: drop-shadow(0 0 35px var(--accent)); }
+    @keyframes floatPawn {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px) scale(1.05); }
     }
 
-    .weather-btn:hover { filter: grayscale(0); }
-    .weather-btn.active {
-      background: rgba(255, 42, 85, 0.2);
-      filter: grayscale(0);
-    }
-
-    /* Hero */
-    .hero {
-      padding: 200px 24px 80px;
-      text-align: center;
-      max-width: 1000px;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    .floating-ui {
-      position: absolute;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-    .fui-1 { top: 180px; left: -50px; text-align: left; }
-    .fui-2 { top: 280px; right: -50px; text-align: right; }
+    .floating-ui { position: absolute; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); pointer-events: none; }
+    .fui-1 { top: 180px; right: 0px; text-align: right; }
+    .fui-2 { top: 300px; right: 0px; text-align: right; }
     .fui-3 { bottom: 80px; left: 0px; }
     .fui-4 { bottom: 130px; right: 0px; text-align: right; }
 
-    .hero-subtitle-top {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 0.2em;
-      margin-bottom: 24px;
-    }
-
-    .hero-title {
-      font-size: clamp(3.5rem, 8vw, 6rem);
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.04em;
-      margin-bottom: 24px;
-      background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      will-change: transform;
-    }
-
-    .hero-desc {
-      font-size: 1.2rem;
-      color: var(--text-muted);
-      max-width: 600px;
-      margin: 0 auto 48px;
-      line-height: 1.6;
-    }
-
-    .btn-main {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 16px 32px;
-      background: var(--text-main);
-      color: var(--bg-base);
-      border-radius: var(--radius-pill);
-      font-weight: 600;
-      font-size: 1rem;
-      transition: transform var(--transition), box-shadow var(--transition);
-      will-change: transform;
-    }
+    .hero-title { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; margin-bottom: 24px; background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 10px 30px rgba(255,255,255,0.1); }
+    .hero-desc { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 48px; line-height: 1.6; }
+    .btn-main { display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px; background: var(--text-main); color: var(--bg-base); border-radius: var(--radius-pill); font-weight: 600; transition: transform var(--transition); }
     .btn-main:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(255, 255, 255, 0.2); }
 
-    /* Секции */
     .section { padding: 80px 24px; max-width: 1200px; margin: 0 auto; }
     .section-header { text-align: center; margin-bottom: 60px; }
     .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 16px; }
     .section-desc { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-      gap: 24px;
-    }
-
-    /* Карточки */
-    .card {
-      border-radius: var(--radius-lg);
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      will-change: transform;
-    }
-
-    /* Светящаяся рамка (оптимизирована) */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+    .card { border-radius: var(--radius-lg); display: flex; flex-direction: column; position: relative; will-change: transform; }
+    
     .card::after {
-      content: '';
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      background: radial-gradient(
-        400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-        rgba(255, 42, 85, 0.5),
-        transparent 40%
-      );
-      z-index: -1;
-      opacity: 0;
-      transition: opacity 0.3s;
-      pointer-events: none;
-      will-change: opacity, background;
+      content: ''; position: absolute; inset: -1px; border-radius: inherit;
+      background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255, 42, 85, 0.5), transparent 40%);
+      z-index: -1; opacity: 0; transition: opacity 0.3s; pointer-events: none;
     }
-
     .card:hover::after { opacity: 1; }
 
-    .card-header {
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      background: rgba(0, 0, 0, 0.3);
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    }
-
+    .card-header { padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; background: rgba(0, 0, 0, 0.3); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
     .window-dots { display: flex; gap: 6px; margin-right: 16px; }
     .window-dot { width: 10px; height: 10px; border-radius: 50%; }
-    .dot-red { background: #ff5f56; }
-    .dot-yellow { background: #ffbd2e; }
-    .dot-green { background: #27c93f; }
+    .dot-red { background: #ff5f56; } .dot-yellow { background: #ffbd2e; } .dot-green { background: #27c93f; }
     .window-title { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
-
     .card-body { padding: 24px; flex-grow: 1; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+    .card-top { display: flex; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
     .card-title { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; }
-    
     .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tag {
-      font-family: var(--font-mono); font-size: 0.65rem; padding: 4px 8px;
-      border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-    }
-
-    .card-desc { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
-    .card-meta {
-      display: flex; justify-content: space-between;
-      font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
-      padding-top: 16px; border-top: 1px dashed var(--border-subtle);
-    }
-
+    .tag { font-family: var(--font-mono); font-size: 0.65rem; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .card-desc { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 24px; }
+    .card-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); padding-top: 16px; border-top: 1px dashed var(--border-subtle); }
     .card-footer { padding: 0 24px 24px; }
-    .card-btn {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 14px;
-      background: var(--text-main); color: var(--bg-base);
-      border-radius: var(--radius-pill); font-weight: 600; font-size: 0.95rem;
-      transition: background 0.3s, color 0.3s;
-    }
+    .card-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: var(--text-main); color: var(--bg-base); border-radius: var(--radius-pill); font-weight: 600; transition: 0.3s; }
     .card:hover .card-btn { background: var(--accent); color: #fff; }
 
-    /* Bento (О нас) */
-    .about-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-
-    .bento-box {
-      border-radius: var(--radius-lg);
-      padding: 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      will-change: transform;
-    }
-
+    .about-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .bento-box { border-radius: var(--radius-lg); padding: 32px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
     .bento-large { grid-column: span 2; }
     .bento-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 12px; }
-    .bento-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+    .bento-desc { color: var(--text-muted); font-size: 0.95rem; }
     .bento-icon { width: 40px; height: 40px; color: var(--accent); margin-bottom: 24px; }
     .bento-stack { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-    .stack-item {
-      font-family: var(--font-mono); font-size: 0.8rem;
-      background: rgba(255, 255, 255, 0.05); padding: 6px 12px;
-      border-radius: 6px; border: 1px solid var(--border-subtle);
-    }
+    .stack-item { font-family: var(--font-mono); font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-subtle); }
 
-    /* Поддержка */
     .support-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; }
-    .contact-card {
-      display: flex; align-items: center; gap: 20px; padding: 20px;
-      border-radius: var(--radius-lg); transition: transform 0.3s; margin-bottom: 16px;
-      will-change: transform;
-    }
+    .contact-card { display: flex; align-items: center; gap: 20px; padding: 20px; border-radius: var(--radius-lg); margin-bottom: 16px; will-change: transform; transition: transform 0.3s; }
     .contact-card:hover { transform: translateX(4px); }
-    .contact-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-
+    .contact-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
     .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .faq-item { border-radius: var(--radius-md); overflow: hidden; transition: border-color 0.3s; }
-    .faq-question {
-      padding: 20px; font-size: 0.95rem; font-weight: 500; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .faq-answer {
-      max-height: 0; overflow: hidden; padding: 0 20px;
-      font-size: 0.9rem; color: var(--text-muted); transition: 0.4s ease;
-    }
+    .faq-item { border-radius: var(--radius-md); overflow: hidden; transition: 0.3s; }
+    .faq-question { padding: 20px; font-size: 0.95rem; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; }
+    .faq-answer { max-height: 0; overflow: hidden; padding: 0 20px; font-size: 0.9rem; color: var(--text-muted); transition: 0.4s ease; }
     .faq-item.active { border-color: var(--accent); }
     .faq-item.active .faq-answer { max-height: 200px; padding-bottom: 20px; }
     .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); }
 
     .site-footer { border-top: 1px solid var(--border-subtle); padding: 48px 24px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
-
-    .reveal {
-      opacity: 0; transform: translateY(40px) scale(0.95);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform, opacity;
-    }
+    
+    .reveal { opacity: 0; transform: translateY(40px) scale(0.95); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
     .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
 
-    /* АДАПТАЦИЯ С СОХРАНЕНИЕМ ЭФФЕКТОВ */
+    /* =========================================
+       ИСПРАВЛЕННЫЕ ШАХМАТЫ
+       ========================================= */
+    .chess-modal {
+      position: fixed; inset: 0; z-index: 999; background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .chess-modal.open { opacity: 1; pointer-events: auto; }
+    
+    .chess-container {
+      width: 100%; max-width: 480px; padding: 24px; border-radius: var(--radius-lg);
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      transform: scale(0.95); transition: transform 0.3s; position: relative;
+    }
+    .chess-modal.open .chess-container { transform: scale(1); }
+    
+    .close-modal { position: absolute; top: 16px; right: 20px; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; background: none; border: none; }
+    .close-modal:hover { color: var(--accent); }
+    
+    .chess-lobby { display: flex; flex-direction: column; gap: 16px; text-align: center; }
+    .chess-lobby h3 { font-size: 1.5rem; }
+    .chess-lobby p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; }
+    
+    .chess-input { width: 100%; padding: 14px; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-subtle); color: white; font-family: var(--font-mono); text-align: center; font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; }
+    .chess-input:focus { outline: none; border-color: var(--accent); }
+    
+    .chess-game { display: none; flex-direction: column; gap: 16px; }
+    .chess-game.active { display: flex; }
+    .game-info { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
+    .game-info span { color: var(--accent); }
+    
+    .board-wrapper { 
+      position: relative; width: 100%; aspect-ratio: 1; 
+      border-radius: var(--radius-sm); overflow: hidden; 
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      background: #ebecd0; /* Фон доски */
+    }
+    
+    .chess-board { 
+      display: grid; 
+      grid-template-columns: repeat(8, minmax(0, 1fr)); 
+      grid-template-rows: repeat(8, minmax(0, 1fr)); 
+      width: 100%; height: 100%; 
+    }
+    
+    /* Исправленная клетка */
+    .square { 
+      display: flex; align-items: center; justify-content: center; 
+      font-size: clamp(1.2rem, 5vw, 2.2rem); /* Ограниченный размер */
+      cursor: pointer; user-select: none; position: relative;
+      min-width: 0; min-height: 0; /* Запрет на растягивание */
+    }
+    .square.light { background: #ebecd0; }
+    .square.dark { background: #739552; }
+    .square.selected { background: rgba(255, 42, 85, 0.7) !important; }
+    .square.valid-move::after { content: ''; position: absolute; width: 30%; height: 30%; background: rgba(0, 0, 0, 0.2); border-radius: 50%; }
+    
+    /* Обертка для фигуры */
+    .piece {
+      font-family: 'Arial Unicode MS', 'Segoe UI Symbol', sans-serif;
+      line-height: 1;
+      font-variant-emoji: text; /* Отключает цветные эмодзи */
+    }
+    .piece.white { color: #fff; text-shadow: 0 0 1px #000, 0 1px 1px rgba(0,0,0,0.6); }
+    .piece.black { color: #000; }
+    
+    .game-status { text-align: center; padding: 12px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); font-size: 0.9rem; }
+    .game-status.your-turn { border: 1px solid var(--accent); color: var(--accent); }
+    
+    .btn-chess { padding: 14px; border-radius: var(--radius-sm); border: none; background: var(--text-main); color: var(--bg-base); font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn-chess:hover { background: var(--accent); color: #fff; }
+    .btn-chess.secondary { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-main); }
+    .btn-chess.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
     @media (max-width: 1024px) {
       .about-grid { grid-template-columns: 1fr 1fr; }
       .bento-large { grid-column: span 2; }
       .floating-ui { display: none; }
+      .chess-trigger { left: 10px; font-size: 3.5rem; }
     }
-
     @media (max-width: 768px) {
-      /* Оптимизируем blur для мобилок (оставляем эффект, но снижаем нагрузку) */
-      .liquid-glass {
-        backdrop-filter: blur(8px) saturate(150%) !important;
-        -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
-      }
-      
-      /* На мобилках наклон оставляем только для тач-событий (через JS), убираем hover-эффекты теней */
-      .card:hover, .liquid-glass:hover {
-        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0,0,0,0.5) !important;
-      }
-
-      .site-header { width: calc(100% - 32px); top: 12px; padding: 0 4px; }
-      .header-inner { height: 52px; padding: 0 12px; }
-      
-      .hero { padding: 160px 20px 60px; }
-      .section { padding: 60px 20px; }
+      .chess-trigger { top: 120px; left: 15px; font-size: 2.5rem; }
       .nav-links { display: none; }
-      
+      .site-header { width: calc(100% - 32px); top: 12px; }
+      .hero { padding: 160px 20px 60px; }
       .weather-widget { top: auto; bottom: 20px; }
-      
+      .liquid-glass { backdrop-filter: blur(8px) saturate(150%) !important; -webkit-backdrop-filter: blur(8px) saturate(150%) !important; }
       .about-grid { grid-template-columns: 1fr; }
       .bento-large { grid-column: span 1; }
       .support-layout { grid-template-columns: 1fr; gap: 32px; }
       .faq-grid { grid-template-columns: 1fr; }
       .contact-card { flex-direction: row; text-align: left; }
     }
-
     @media (max-width: 480px) {
       .hero-title { font-size: 2.8rem; }
-      .section-title { font-size: 1.8rem; }
       .btn-main { width: 100%; justify-content: center; }
-      .card-top { flex-direction: column; }
-      .card-tags { margin-top: 8px; }
-      .contact-card { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
@@ -491,12 +319,12 @@
   <canvas id="weather-canvas"></canvas>
 
   <div class="weather-widget liquid-glass">
-    <button class="weather-btn active" data-weather="none" title="Выключить">🚫</button>
-    <button class="weather-btn" data-weather="sunny" title="Солнце">☀️</button>
-    <button class="weather-btn" data-weather="rain" title="Дождь">🌧️</button>
-    <button class="weather-btn" data-weather="snow" title="Снег">❄️</button>
-    <button class="weather-btn" data-weather="spring" title="Весна">🌸</button>
-    <button class="weather-btn" data-weather="autumn" title="Осень">🍂</button>
+    <button class="weather-btn active" data-weather="none">🚫</button>
+    <button class="weather-btn" data-weather="sunny">☀️</button>
+    <button class="weather-btn" data-weather="rain">🌧️</button>
+    <button class="weather-btn" data-weather="snow">❄️</button>
+    <button class="weather-btn" data-weather="spring">🌸</button>
+    <button class="weather-btn" data-weather="autumn">🍂</button>
   </div>
 
   <header class="site-header liquid-glass">
@@ -516,6 +344,8 @@
 
   <main>
     <section class="hero">
+      <div class="chess-trigger" id="chess-trigger" title="Играть в шахматы">♟</div>
+
       <div class="floating-ui fui-1">SYS_VER: 2.5.0<br>STATUS: UNDETECTED</div>
       <div class="floating-ui fui-2">PING: 12 MS<br>FPS: 240</div>
       <div class="floating-ui fui-3">[ X: 146 Y: 80 Z: 812 ]</div>
@@ -534,7 +364,6 @@
         <h2 class="section-title">О разработке</h2>
         <p class="section-desc">Мы — команда инженеров, которая создает премиальные решения для гейминга и не только.</p>
       </div>
-
       <div class="about-grid">
         <div class="bento-box bento-large liquid-glass tilt-element">
           <div>
@@ -543,44 +372,20 @@
             <p class="bento-desc">BloodyTeeth — это не просто набор скриптов. Мы пишем оптимизированный код на C++ и Python, чтобы обеспечить максимальную производительность и безопасность. Мы фокусируемся на чистом интерфейсе, стабильности и обходе любых систем защиты.</p>
           </div>
           <div class="bento-stack">
-            <span class="stack-item">C++</span>
-            <span class="stack-item">Python</span>
-            <span class="stack-item">Rust</span>
-            <span class="stack-item">JS / TS</span>
-            <span class="stack-item">C#</span>
+            <span class="stack-item">C++</span><span class="stack-item">Python</span><span class="stack-item">Rust</span><span class="stack-item">JS / TS</span><span class="stack-item">C#</span>
           </div>
         </div>
-
         <div class="bento-box liquid-glass tilt-element">
-          <div>
-            <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <h3 class="bento-title">Безопасность</h3>
-            <p class="bento-desc">Каждый файл проходит ручную проверку. Никаких майнеров, бэкдоров и скрытых процессов.</p>
-          </div>
+          <div><svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><h3 class="bento-title">Безопасность</h3><p class="bento-desc">Каждый файл проходит ручную проверку. Никаких майнеров, бэкдоров и скрытых процессов.</p></div>
         </div>
-
         <div class="bento-box liquid-glass tilt-element">
-          <div>
-            <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-            <h3 class="bento-title">Скорость</h3>
-            <p class="bento-desc">Минимальное потребление ресурсов. Наш софт не просаживает FPS и работает в фоновом режиме.</p>
-          </div>
+          <div><svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg><h3 class="bento-title">Скорость</h3><p class="bento-desc">Минимальное потребление ресурсов. Наш софт не просаживает FPS и работает в фоновом режиме.</p></div>
         </div>
-
         <div class="bento-box liquid-glass tilt-element">
-          <div>
-            <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"></path></svg>
-            <h3 class="bento-title">Антидетект</h3>
-            <p class="bento-desc">Мы используем продвинутые методы обхода защиты (EAC, BE, VAC). Ваш аккаунт в полной безопасности.</p>
-          </div>
+          <div><svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"></path></svg><h3 class="bento-title">Антидетект</h3><p class="bento-desc">Продвинутые методы обхода защиты (EAC, BE, VAC). Ваш аккаунт в полной безопасности.</p></div>
         </div>
-
         <div class="bento-box liquid-glass tilt-element">
-          <div>
-            <svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <h3 class="bento-title">Комьюнити</h3>
-            <p class="bento-desc">Нас уже более 5000 пользователей. Мы всегда слушаем фидбек и выпускаем обновления каждую неделю.</p>
-          </div>
+          <div><svg class="bento-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><h3 class="bento-title">Комьюнити</h3><p class="bento-desc">Нас более 5000 пользователей. Мы слушаем фидбек и выпускаем обновления каждую неделю.</p></div>
         </div>
       </div>
     </section>
@@ -598,26 +403,17 @@
         <h2 class="section-title">Нужна помощь?</h2>
         <p class="section-desc">Ответы на частые вопросы. Если чего-то не хватает — напишите нам.</p>
       </div>
-
       <div class="support-layout">
         <div>
           <a href="https://t.me/BloodyTeeth1" target="_blank" class="contact-card liquid-glass">
             <img src="https://ui-avatars.com/api/?name=BT&background=1e1e24&color=ff2a55&rounded=true&size=100" alt="Author" class="contact-avatar">
-            <div>
-              <h4 style="font-size: 1.05rem; margin-bottom: 4px;">Связаться с автором</h4>
-              <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">@BloodyTeeth1</p>
-            </div>
+            <div><h4 style="font-size: 1.05rem; margin-bottom: 4px;">Связаться с автором</h4><p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">@BloodyTeeth1</p></div>
           </a>
-
           <a href="https://t.me/The_bloody_canal" target="_blank" class="contact-card liquid-glass">
             <img src="https://ui-avatars.com/api/?name=Canal&background=1e1e24&color=ff2a55&rounded=true&size=100" alt="Channel" class="contact-avatar">
-            <div>
-              <h4 style="font-size: 1.05rem; margin-bottom: 4px;">Telegram Канал</h4>
-              <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">@The_bloody_canal</p>
-            </div>
+            <div><h4 style="font-size: 1.05rem; margin-bottom: 4px;">Telegram Канал</h4><p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent);">@The_bloody_canal</p></div>
           </a>
         </div>
-
         <div class="faq-grid">
           <div class="faq-item liquid-glass">
             <div class="faq-question">Как установить мод? <span class="faq-icon">+</span></div>
@@ -625,15 +421,15 @@
           </div>
           <div class="faq-item liquid-glass">
             <div class="faq-question">Браузер блокирует EXE <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Это нормально. Браузеры (Chrome, Firefox) всегда пугают при скачивании .exe. Нажмите "Сохранить" в загрузках.</div>
+            <div class="faq-answer">Это нормально. Браузеры всегда пугают при скачивании .exe. Нажмите "Сохранить" в загрузках.</div>
           </div>
           <div class="faq-item liquid-glass">
             <div class="faq-question">Антивирус ругается <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Из-за специфики софта (инжекты в процессы игры) Windows Defender может выдавать ложное срабатывание. Добавьте в исключения.</div>
+            <div class="faq-answer">Из-за специфики софта Windows Defender может выдавать ложное срабатывание. Добавьте в исключения.</div>
           </div>
           <div class="faq-item liquid-glass">
             <div class="faq-question">Где взять обход? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Актуальные обходы и инструкции публикуются в нашем Telegram-канале. Обязательно подпишитесь.</div>
+            <div class="faq-answer">Актуальные обходы и инструкции публикуются в нашем Telegram-канале.</div>
           </div>
         </div>
       </div>
@@ -644,43 +440,45 @@
     <p>&copy; <span id="year"></span> BloodyTeeth. Designed for performance.</p>
   </footer>
 
+  <!-- МОДАЛЬНОЕ ОКНО ШАХМАТ -->
+  <div class="chess-modal" id="chess-modal">
+    <div class="chess-container">
+      <button class="close-modal" id="close-chess">&times;</button>
+      
+      <div class="chess-lobby" id="chess-lobby">
+        <h3>Шахматы</h3>
+        <p>Сыграйте с другом по сети или на одном устройстве.</p>
+        
+        <button class="btn-chess" id="btn-create-room" style="margin-bottom: 8px;">Создать сетевую игру</button>
+        <button class="btn-chess secondary" id="btn-local-game" style="margin-bottom: 16px;">Локальная игра (на 1 ПК)</button>
+        
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Или войдите по коду:</div>
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <input type="text" class="chess-input" id="join-code-input" placeholder="КОД" maxlength="6">
+          <button class="btn-chess secondary" id="btn-join-room">Войти</button>
+        </div>
+        
+        <div id="room-code-display" style="display: none; padding: 12px; background: rgba(255,42,85,0.1); border: 1px dashed var(--accent); border-radius: 8px;">
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Код для друга:</div>
+          <div style="font-family: var(--font-mono); font-size: 1.5rem; color: var(--accent);" id="room-code-text">------</div>
+        </div>
+      </div>
+
+      <div class="chess-game" id="chess-game">
+        <div class="game-info">
+          <div>Вы: <span id="my-color">Белые</span></div>
+          <div>Соперник: <span id="enemy-color">Черные</span></div>
+        </div>
+        <div class="board-wrapper liquid-glass" style="padding: 0; overflow: hidden;">
+          <div class="chess-board" id="chess-board"></div>
+        </div>
+        <div class="game-status" id="game-status">Ожидание...</div>
+      </div>
+    </div>
+  </div>
+
   <script>
     'use strict';
-
-    const PROJECTS_DATA = [
-      {
-        title: "Bloody Teeth Menu",
-        desc: "Расширенное меню с продвинутыми настройками. Плавная работа, кастомизация интерфейса и стабильный инжект.",
-        tags: ["Windows", "EXE"],
-        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/blooth_teeth_menu.zip",
-        size: "92 MB",
-        version: "v2.4.1",
-        filename: "blooth_teeth_menu.exe"
-      },
-      {
-        title: "Discrod",
-        desc: "Кастомный клиент для общения. Быстрый запуск, минималистичный дизайн и стабильная работа без зависаний.",
-        tags: ["Windows", "EXE"],
-        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/discrod.zip",
-        size: "30 MB",
-        version: "v1.0.0",
-        filename: "discrod.exe"
-      },
-      {
-        title: "UtilMod (Aficks 26.2)",
-        desc: "Продвинутая модификация для Minecraft. Оптимизация FPS, новые визуальные эффекты и расширенный геймплей.",
-        tags: ["Minecraft", "JAR", "Fabric"],
-        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip",
-        size: "0.4 MB",
-        version: "v1.0.0",
-        filename: "utilmod.jar"
-      }
-    ];
-
-    // Переменная для throttle (оптимизация событий мыши)
-    let isTicking = false;
-    let mouseX = 0, mouseY = 0;
-    let activeElement = null;
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('year').textContent = new Date().getFullYear();
@@ -688,45 +486,33 @@
       initAccordion();
       initScrollReveal();
       initWeather();
-      init3DTilt(); // Наклон работает везде
+      initChess();
       initScrollProgress();
+      init3DTilt();
     });
+
+    const PROJECTS_DATA = [
+      { title: "Bloody Teeth Menu", desc: "Расширенное меню с продвинутыми настройками. Плавная работа и стабильный инжект.", tags: ["Windows", "EXE"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/blooth_teeth_menu.zip", size: "92 MB", version: "v2.4.1", filename: "blooth_teeth_menu.exe" },
+      { title: "Discrod", desc: "Кастомный клиент для общения. Быстрый запуск и стабильная работа без зависаний.", tags: ["Windows", "EXE"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/discrod.zip", size: "30 MB", version: "v1.0.0", filename: "discrod.exe" },
+      { title: "UtilMod (Aficks 26.2)", desc: "Продвинутая модификация для Minecraft. Оптимизация FPS и расширенный геймплей.", tags: ["Minecraft", "JAR"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip", size: "0.4 MB", version: "v1.0.0", filename: "utilmod.jar" }
+    ];
 
     function renderProjects() {
       const grid = document.getElementById('projects-grid');
       grid.innerHTML = PROJECTS_DATA.map(project => `
         <a href="${project.link}" class="card liquid-glass tilt-element">
           <div class="card-header">
-            <div class="window-dots">
-              <div class="window-dot dot-red"></div>
-              <div class="window-dot dot-yellow"></div>
-              <div class="window-dot dot-green"></div>
-            </div>
+            <div class="window-dots"><div class="window-dot dot-red"></div><div class="window-dot dot-yellow"></div><div class="window-dot dot-green"></div></div>
             <div class="window-title">${project.filename}</div>
           </div>
           <div class="card-body">
-            <div class="card-top">
-              <div class="card-title">${project.title}</div>
-              <div class="card-tags">
-                ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
-              </div>
-            </div>
+            <div class="card-top"><div class="card-title">${project.title}</div><div class="card-tags">${project.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>
             <p class="card-desc">${project.desc}</p>
-            <div class="card-meta">
-              <span>SIZE: ${project.size}</span>
-              <span>VER: ${project.version}</span>
-            </div>
+            <div class="card-meta"><span>SIZE: ${project.size}</span><span>VER: ${project.version}</span></div>
           </div>
-          <div class="card-footer">
-            <div class="card-btn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              Скачать архив
-            </div>
-          </div>
+          <div class="card-footer"><div class="card-btn">Скачать архив</div></div>
         </a>
       `).join('');
-      
-      // Переинициализируем наклон для новых карточек
       init3DTilt();
     }
 
@@ -743,216 +529,237 @@
 
     function initScrollReveal() {
       const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('active');
-            observer.unobserve(entry.target);
-          }
-        });
+        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); observer.unobserve(entry.target); } });
       }, { threshold: 0.1 });
       document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     }
 
     function initScrollProgress() {
       window.addEventListener('scroll', () => {
-        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (scrollTop / scrollHeight) * 100;
+        const scrolled = (document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight)) * 100;
         document.getElementById('scroll-progress').style.width = scrolled + '%';
       }, { passive: true });
     }
 
-    // 3D Наклон (ОПТИМИЗИРОВАННЫЙ)
+    let isTicking = false;
+    let mouseX = 0, mouseY = 0;
+    let activeElement = null;
+
     function init3DTilt() {
       const elements = document.querySelectorAll('.tilt-element');
-      
       elements.forEach(el => {
-        // Убираем старые слушатели, если функция вызывается повторно
         el.removeEventListener('mousemove', onMouseMove);
-        el.removeEventListener('touchmove', onTouchMove);
         el.removeEventListener('mouseleave', onMouseLeave);
-        el.removeEventListener('touchend', onMouseLeave);
-
-        function onMouseMove(e) {
-          mouseX = e.clientX;
-          mouseY = e.clientY;
-          activeElement = el;
-          requestTiltUpdate();
-        }
-
-        function onTouchMove(e) {
-          mouseX = e.touches[0].clientX;
-          mouseY = e.touches[0].clientY;
-          activeElement = el;
-          requestTiltUpdate();
-        }
-
-        function onMouseLeave() {
-          el.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
-          el.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
-          activeElement = null;
-        }
-
+        function onMouseMove(e) { mouseX = e.clientX; mouseY = e.clientY; activeElement = el; requestTiltUpdate(); }
+        function onMouseLeave() { el.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`; el.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'; activeElement = null; }
         el.addEventListener('mousemove', onMouseMove);
-        el.addEventListener('touchmove', onTouchMove, { passive: true });
         el.addEventListener('mouseleave', onMouseLeave);
-        el.addEventListener('touchend', onMouseLeave);
       });
     }
 
-    // Функция плавного обновления наклона (защита от лагов)
     function requestTiltUpdate() {
       if (!isTicking && activeElement) {
         window.requestAnimationFrame(() => {
           const rect = activeElement.getBoundingClientRect();
-          const x = mouseX - rect.left;
-          const y = mouseY - rect.top;
-          
-          activeElement.style.setProperty('--mouse-x', `${x}px`);
-          activeElement.style.setProperty('--mouse-y', `${y}px`);
-
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-          
-          // Ограничиваем угол, чтобы не было слишком сильно
+          const x = mouseX - rect.left; const y = mouseY - rect.top;
+          activeElement.style.setProperty('--mouse-x', `${x}px`); activeElement.style.setProperty('--mouse-y', `${y}px`);
+          const centerX = rect.width / 2, centerY = rect.height / 2;
           const rotateX = Math.max(-5, Math.min(5, ((y - centerY) / centerY) * -5));
           const rotateY = Math.max(-5, Math.min(5, ((x - centerX) / centerX) * 5));
-          
           activeElement.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
           activeElement.style.transition = 'transform 0.1s ease-out';
-          
           isTicking = false;
         });
         isTicking = true;
       }
     }
 
-    // Погода (ОПТИМИЗИРОВАНА ДЛЯ ТЕЛЕФОНОВ)
     function initWeather() {
       const canvas = document.getElementById('weather-canvas');
       const ctx = canvas.getContext('2d');
-      let width, height;
-      let particles = [];
-      let currentMode = 'none';
-      
-      // Оптимизация для Retina-экранов: рисуем в 1x вместо 3x
+      let width, height, particles = [], currentMode = 'none';
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5); 
-
-      const modes = {
-        none: { count: 0 },
-        sunny: { count: 30, colors: ['rgba(255, 200, 50, 0.15)'], baseSize: 3, speedY: -0.5 },
-        rain: { count: 100, colors: ['rgba(150, 200, 255, 0.5)'], baseSize: 1, speedY: 25 },
-        snow: { count: 70, colors: ['rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.5)'], baseSize: 3, speedY: 2 },
-        spring: { count: 50, colors: ['rgba(255, 150, 200, 0.8)', 'rgba(255, 180, 220, 0.6)'], baseSize: 4, speedY: 2 },
-        autumn: { count: 50, colors: ['rgba(255, 100, 50, 0.8)', 'rgba(200, 150, 0, 0.7)'], baseSize: 4, speedY: 2.5 }
-      };
-
-      function resize() {
-        width = canvas.width = window.innerWidth * dpr;
-        height = canvas.height = window.innerHeight * dpr;
-        canvas.style.width = window.innerWidth + 'px';
-        canvas.style.height = window.innerHeight + 'px';
-        ctx.scale(dpr, dpr);
-      }
-
-      class Particle {
-        constructor() { this.reset(true); }
-        reset(initial = false) {
-          this.x = Math.random() * window.innerWidth;
-          this.y = initial ? Math.random() * window.innerHeight : -50;
-          this.z = Math.random() * 0.5 + 0.5;
-          const config = modes[currentMode];
-          this.size = (Math.random() * config.baseSize + 1) * this.z;
-          this.color = config.colors[Math.floor(Math.random() * config.colors.length)];
-          this.speedY = (Math.random() * config.speedY + 1) * this.z;
-          this.speedX = (Math.random() - 0.5) * 2;
-          this.angle = Math.random() * Math.PI * 2;
-          this.spin = (Math.random() - 0.5) * 0.1;
-          this.length = Math.random() * 20 + 10;
-        }
-        update() {
-          if (currentMode === 'rain') {
-            this.y += this.speedY;
-            this.x -= this.speedY * 0.3;
-          } else if (currentMode === 'snow') {
-            this.y += this.speedY;
-            this.x += Math.sin(this.angle) * 1.5 * this.z;
-            this.angle += this.spin * 0.5;
-          } else if (currentMode === 'sunny') {
-            this.y -= this.speedY * 0.3;
-            this.x += Math.sin(this.angle) * 0.5;
-            this.angle += this.spin;
-          } else if (currentMode === 'spring' || currentMode === 'autumn') {
-            this.y += this.speedY;
-            this.x += Math.sin(this.angle) * 2.5;
-            this.angle += this.spin * 2;
-          }
-          if (this.y > window.innerHeight + 50 || this.y < -50 || this.x < -50 || this.x > window.innerWidth + 50) {
-            this.reset();
-          }
-        }
-        draw() {
-          ctx.fillStyle = this.color;
-          ctx.strokeStyle = this.color;
-          if (currentMode === 'rain') {
-            ctx.lineWidth = this.size;
-            ctx.beginPath();
-            ctx.moveTo(this.x, this.y);
-            ctx.lineTo(this.x - this.speedY * 0.3 * 0.5, this.y - this.length);
-            ctx.stroke();
-          } else if (currentMode === 'spring' || currentMode === 'autumn') {
-            ctx.save();
-            ctx.translate(this.x, this.y);
-            ctx.rotate(this.angle);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, this.size * 1.5, this.size, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          } else if (currentMode === 'sunny') {
-            ctx.globalAlpha = 0.15;
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size * 3, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.globalAlpha = 1;
-          } else {
-            ctx.beginPath();
-            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      function initParticles() {
-        particles = [];
-        const count = modes[currentMode].count;
-        for (let i = 0; i < count; i++) particles.push(new Particle());
-      }
-
+      function resize() { width = canvas.width = window.innerWidth * dpr; height = canvas.height = window.innerHeight * dpr; canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px'; ctx.scale(dpr, dpr); }
+      window.addEventListener('resize', resize); resize();
+      document.querySelectorAll('.weather-btn').forEach(btn => {
+        btn.addEventListener('click', () => { document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentMode = btn.dataset.weather; });
+      });
       function animate() {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-        if (currentMode !== 'none') {
-          for (let i = 0; i < particles.length; i++) {
-            particles[i].update();
-            particles[i].draw();
-          }
-        }
+        ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+        if (currentMode === 'snow') { if(particles.length < 50) particles.push({x: Math.random()*window.innerWidth, y: -10, s: Math.random()*3+1, v: Math.random()*2+1}); }
+        else if (currentMode === 'rain') { if(particles.length < 100) particles.push({x: Math.random()*window.innerWidth, y: -10, s: 1, v: Math.random()*10+15, l: Math.random()*20+10}); }
+        else { particles = []; }
+        particles.forEach((p, i) => {
+          p.y += p.v;
+          if (currentMode === 'snow') { p.x += Math.sin(p.y/50); ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fill(); }
+          if (currentMode === 'rain') { ctx.strokeStyle = 'rgba(150,200,255,0.5)'; ctx.lineWidth = p.s; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x,p.y+p.l); ctx.stroke(); }
+          if (p.y > window.innerHeight) { particles[i].y = -10; particles[i].x = Math.random()*window.innerWidth; }
+        });
         requestAnimationFrame(animate);
       }
-
-      document.querySelectorAll('.weather-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentMode = btn.dataset.weather;
-          initParticles();
-        });
-      });
-
-      window.addEventListener('resize', resize);
-      
-      resize();
-      initParticles();
       animate();
+    }
+
+    // ==========================================
+    // ШАХМАТЫ
+    // ==========================================
+    let peer = null;
+    let conn = null;
+    let game = new Chess();
+    let myColor = 'w';
+    let selectedSquare = null;
+    let isLocalGame = false;
+
+    const chessModal = document.getElementById('chess-modal');
+    const lobbyScreen = document.getElementById('chess-lobby');
+    const gameScreen = document.getElementById('chess-game');
+    const boardEl = document.getElementById('chess-board');
+    const statusEl = document.getElementById('game-status');
+
+    document.getElementById('chess-trigger').onclick = () => chessModal.classList.add('open');
+    document.getElementById('close-chess').onclick = () => {
+        chessModal.classList.remove('open');
+        if(conn) conn.close(); if(peer) peer.destroy();
+        lobbyScreen.style.display = 'flex'; gameScreen.classList.remove('active');
+        document.getElementById('room-code-display').style.display = 'none';
+        document.getElementById('btn-create-room').style.display = 'block';
+        document.getElementById('btn-local-game').style.display = 'block';
+        game = new Chess(); myColor = 'w'; isLocalGame = false; renderBoard();
+    };
+
+    function initChess() {
+        renderBoard();
+
+        document.getElementById('btn-local-game').onclick = () => {
+            isLocalGame = true;
+            startGame('w');
+        };
+
+        document.getElementById('btn-create-room').onclick = () => {
+            document.getElementById('btn-create-room').textContent = 'Загрузка...';
+            peer = new Peer('bloody-chess-' + Math.floor(Math.random() * 900000 + 100000));
+            peer.on('open', (id) => {
+                const shortId = id.replace('bloody-chess-', '');
+                document.getElementById('btn-create-room').style.display = 'none';
+                document.getElementById('btn-local-game').style.display = 'none';
+                document.getElementById('room-code-display').style.display = 'block';
+                document.getElementById('room-code-text').textContent = shortId;
+                myColor = 'w'; statusEl.textContent = 'Ожидание друга...';
+            });
+            peer.on('error', (err) => {
+                alert('Ошибка сети: ' + err.type + '. Попробуйте позже.');
+                document.getElementById('btn-create-room').textContent = 'Создать сетевую игру';
+            });
+            peer.on('connection', (connection) => {
+                conn = connection; setupConnection(); startGame('w');
+            });
+        };
+
+        document.getElementById('btn-join-room').onclick = () => {
+            const code = document.getElementById('join-code-input').value.trim();
+            if (!code) return alert('Введите код!');
+            document.getElementById('btn-join-room').textContent = '...';
+            peer = new Peer();
+            peer.on('open', () => {
+                conn = peer.connect('bloody-chess-' + code);
+                conn.on('open', () => { setupConnection(); startGame('b'); });
+                conn.on('error', () => {
+                    alert('Неверный код или хост не найден.');
+                    document.getElementById('btn-join-room').textContent = 'Войти';
+                });
+            });
+        };
+
+        function setupConnection() {
+            conn.on('data', (data) => {
+                if (data.type === 'move') {
+                    game.move({ from: data.from, to: data.to, promotion: 'q' });
+                    renderBoard(); updateStatus();
+                }
+            });
+            conn.on('close', () => { alert('Соперник отключился.'); document.getElementById('close-chess').click(); });
+        }
+
+        function startGame(color) {
+            myColor = color; game = new Chess();
+            lobbyScreen.style.display = 'none'; gameScreen.classList.add('active');
+            if (isLocalGame) {
+                document.getElementById('my-color').textContent = 'Белые';
+                document.getElementById('enemy-color').textContent = 'Черные';
+            } else {
+                document.getElementById('my-color').textContent = myColor === 'w' ? 'Белые' : 'Черные';
+                document.getElementById('enemy-color').textContent = myColor === 'w' ? 'Черные' : 'Белые';
+            }
+            renderBoard(); updateStatus();
+        }
+    }
+
+    function renderBoard() {
+        boardEl.innerHTML = '';
+        const board = game.board();
+        board.forEach((row, r) => {
+            row.forEach((piece, c) => {
+                const sq = document.createElement('div');
+                const isLight = (r + c) % 2 === 0;
+                sq.className = `square ${isLight ? 'light' : 'dark'}`;
+                const file = 'abcdefgh'[c]; const rank = 8 - r; const coord = file + rank;
+                sq.dataset.coord = coord;
+                
+                if (piece) {
+                    const span = document.createElement('span');
+                    span.className = `piece ${piece.color === 'w' ? 'white' : 'black'}`;
+                    const symbols = { 
+                        p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', 
+                        P: '♙', R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔' 
+                    };
+                    const type = piece.color === 'w' ? piece.type.toUpperCase() : piece.type;
+                    // Добавляем \uFE0E, чтобы отключить эмодзи и принудительно сделать текст
+                    span.textContent = symbols[type] + '\uFE0E';
+                    sq.appendChild(span);
+                }
+                
+                sq.onclick = () => handleSquareClick(coord, sq);
+                if (selectedSquare === coord) sq.classList.add('selected');
+                boardEl.appendChild(sq);
+            });
+        });
+    }
+
+    function handleSquareClick(coord) {
+        if (!isLocalGame && game.turn() !== myColor) return;
+        if (selectedSquare) {
+            const move = { from: selectedSquare, to: coord, promotion: 'q' };
+            if (game.move(move)) {
+                selectedSquare = null; renderBoard(); updateStatus();
+                if (!isLocalGame && conn) conn.send({ type: 'move', from: move.from, to: move.to });
+            } else { selectedSquare = null; renderBoard(); }
+        } else {
+            const piece = game.get(coord);
+            if (piece && (isLocalGame || piece.color === myColor)) {
+                selectedSquare = coord; renderBoard();
+                game.moves({ square: coord, verbose: true }).forEach(m => {
+                    const el = document.querySelector(`.square[data-coord="${m.to}"]`);
+                    if (el) el.classList.add('valid-move');
+                });
+            }
+        }
+    }
+
+    function updateStatus() {
+        if (game.game_over()) {
+            statusEl.textContent = 'Игра окончена! ' + (game.in_checkmate() ? 'Мат!' : 'Ничья.');
+            statusEl.classList.remove('your-turn'); return;
+        }
+        if (isLocalGame) {
+            statusEl.textContent = `Сейчас ходят: ${game.turn() === 'w' ? 'Белые' : 'Черные'}`;
+            statusEl.classList.add('your-turn');
+            return;
+        }
+        if (game.turn() === myColor) { 
+            statusEl.textContent = 'Ваш ход'; statusEl.classList.add('your-turn'); 
+        } else { 
+            statusEl.textContent = 'Ход соперника...'; statusEl.classList.remove('your-turn'); 
+        }
     }
   </script>
 </body>

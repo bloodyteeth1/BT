@@ -11,32 +11,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <style>
-    /* =========================================
-       ПЕРЕМЕННЫЕ И БАЗА
-       ========================================= */
     :root {
       --bg-base: #000000;
       --bg-surface: rgba(20, 20, 22, 0.65);
       --bg-surface-hover: rgba(35, 35, 40, 0.85);
-      
       --text-main: #f5f5f7;
       --text-muted: #86868b;
-      
       --accent: #ff2a55; 
       --accent-glow: rgba(255, 42, 85, 0.3);
-      
       --border-subtle: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.2);
-      
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
-      
       --radius-sm: 8px;
       --radius-md: 16px;
       --radius-lg: 24px;
       --radius-pill: 100px;
-      
-      --transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     *, *::before, *::after {
@@ -45,9 +36,7 @@
       padding: 0;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: var(--font-sans);
@@ -59,18 +48,23 @@
       position: relative;
     }
 
-    /* Шум (Noise Texture) для дорогого вида */
+    /* Оптимизация: заставляем браузер не рендерить то, что за экраном */
+    section {
+      content-visibility: auto;
+      contain-intrinsic-size: 1000px;
+    }
+
+    /* Шум (Noise) - легкий base64 png вместо тяжелого SVG */
     body::after {
       content: '';
       position: fixed;
       inset: 0;
       z-index: 9999;
       pointer-events: none;
-      opacity: 0.04;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXWBgYGHh4d5eXlzc3OLi4ubm5uVlZWPj4+NjY19fX2FhYWRkZFtbW1zc3N1dXWDg4N7e3uBgYFJSUk+Pj4AAAAjL7uUAAAAFHRSTlMAsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbEAAAA8SURBVEjH7dQxDgAhDAPB4///6w5pUyJRSsG1sCzLsiwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4C6hQAAGw1p6bAAAAAElFTkSuQmCC");
     }
 
-    /* Фоновая сетка */
     body::before {
       content: '';
       position: fixed;
@@ -80,11 +74,9 @@
         linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
       background-size: 80px 80px;
-      background-position: center top;
       pointer-events: none;
     }
 
-    /* Мягкое свечение */
     .ambient-glow {
       position: fixed;
       top: -20vh;
@@ -97,6 +89,7 @@
       pointer-events: none;
       filter: blur(80px);
       opacity: 0.6;
+      will-change: transform; /* GPU acceleration */
     }
 
     #weather-canvas {
@@ -108,9 +101,6 @@
 
     a { color: inherit; text-decoration: none; }
 
-    /* =========================================
-       ПОЛОСА ПРОКРУТКИ (Scroll Progress)
-       ========================================= */
     .scroll-progress {
       position: fixed;
       top: 0; left: 0;
@@ -118,32 +108,30 @@
       width: 0%;
       background: var(--accent);
       z-index: 9999;
-      box-shadow: 0 0 10px var(--accent-glow);
+      will-change: width;
     }
 
-    /* =========================================
-       ЖИДКОЕ СТЕКЛО (Liquid Glass)
-       ========================================= */
+    /* ЖИДКОЕ СТЕКЛО */
     .liquid-glass {
       background: var(--bg-surface);
-      backdrop-filter: blur(20px) saturate(200%);
-      -webkit-backdrop-filter: blur(20px) saturate(200%);
+      backdrop-filter: blur(16px) saturate(200%);
+      -webkit-backdrop-filter: blur(16px) saturate(200%);
       border: 1px solid var(--border-subtle);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0,0,0,0.5);
       position: relative;
       overflow: hidden;
-      transition: transform 0.1s ease-out, border-color 0.3s, background 0.3s, box-shadow 0.3s;
+      transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+      will-change: transform, box-shadow;
     }
 
     .liquid-glass::before {
       content: '';
       position: absolute;
-      top: 0; left: 0; right: 0; bottom: 0;
+      inset: 0;
       background: radial-gradient(800px circle at top left, rgba(255,255,255,0.08), transparent 40%);
       pointer-events: none;
       z-index: 0;
       opacity: 0.5;
-      transition: opacity var(--transition);
     }
 
     .liquid-glass:hover {
@@ -152,58 +140,9 @@
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 15px 40px rgba(0,0,0,0.7), 0 0 30px var(--accent-glow);
     }
 
-    .liquid-glass:hover::before { opacity: 1; }
     .liquid-glass > * { position: relative; z-index: 1; }
 
-    /* =========================================
-       ВИДЖЕТ ПОГОДЫ
-       ========================================= */
-    .weather-widget {
-      position: fixed;
-      top: 96px; /* Сдвинули вниз из-за парящей шапки */
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      display: flex;
-      gap: 4px;
-      padding: 6px;
-      border-radius: var(--radius-pill);
-      opacity: 0.4;
-      transition: all var(--transition);
-    }
-
-    .weather-widget:hover {
-      opacity: 1;
-      transform: translateX(-50%) scale(1.02);
-    }
-
-    .weather-btn {
-      background: transparent;
-      border: none;
-      font-size: 1rem;
-      cursor: pointer;
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      transition: all 0.2s;
-      filter: grayscale(1);
-      opacity: 0.6;
-    }
-
-    .weather-btn:hover { filter: grayscale(0); opacity: 1; }
-    .weather-btn.active {
-      background: rgba(255, 42, 85, 0.2);
-      filter: grayscale(0);
-      opacity: 1;
-      box-shadow: 0 0 10px var(--accent-glow);
-    }
-
-    /* =========================================
-       ПАРЯЩАЯ ШАПКА (Dynamic Island Style)
-       ========================================= */
+    /* Шапка */
     .site-header {
       position: fixed;
       top: 16px;
@@ -249,14 +188,49 @@
       font-size: 0.85rem;
       font-weight: 600;
       transition: transform var(--transition);
+      will-change: transform;
     }
+
     .header-btn:hover { transform: scale(1.05); }
 
-    /* =========================================
-       HERO SECTION
-       ========================================= */
+    /* Виджет погоды */
+    .weather-widget {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      opacity: 0.6;
+      transition: opacity var(--transition), transform var(--transition);
+    }
+
+    .weather-widget:hover { opacity: 1; transform: translateX(-50%) scale(1.02); }
+
+    .weather-btn {
+      background: transparent;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s;
+      filter: grayscale(1);
+    }
+
+    .weather-btn:hover { filter: grayscale(0); }
+    .weather-btn.active {
+      background: rgba(255, 42, 85, 0.2);
+      filter: grayscale(0);
+    }
+
+    /* Hero */
     .hero {
-      padding: 200px 24px 80px; /* Увеличили верхний отступ */
+      padding: 200px 24px 80px;
       text-align: center;
       max-width: 1000px;
       margin: 0 auto;
@@ -294,7 +268,7 @@
       background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 10px 30px rgba(255,255,255,0.1);
+      will-change: transform;
     }
 
     .hero-desc {
@@ -315,38 +289,33 @@
       border-radius: var(--radius-pill);
       font-weight: 600;
       font-size: 1rem;
-      transition: all var(--transition);
+      transition: transform var(--transition), box-shadow var(--transition);
+      will-change: transform;
     }
-    .btn-main:hover {
-      transform: scale(1.02);
-      box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
-    }
+    .btn-main:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(255, 255, 255, 0.2); }
 
-    /* =========================================
-       СЕКЦИИ
-       ========================================= */
+    /* Секции */
     .section { padding: 80px 24px; max-width: 1200px; margin: 0 auto; }
     .section-header { text-align: center; margin-bottom: 60px; }
     .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 16px; }
     .section-desc { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
 
-    /* Сетка проектов */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
       gap: 24px;
     }
 
-    /* Карточки проектов (со светящейся рамкой) */
+    /* Карточки */
     .card {
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
-      will-change: transform;
       position: relative;
+      will-change: transform;
     }
 
-    /* Светящаяся рамка за курсором */
+    /* Светящаяся рамка (оптимизирована) */
     .card::after {
       content: '';
       position: absolute;
@@ -361,6 +330,7 @@
       opacity: 0;
       transition: opacity 0.3s;
       pointer-events: none;
+      will-change: opacity, background;
     }
 
     .card:hover::after { opacity: 1; }
@@ -379,7 +349,6 @@
     .dot-red { background: #ff5f56; }
     .dot-yellow { background: #ffbd2e; }
     .dot-green { background: #27c93f; }
-
     .window-title { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
 
     .card-body { padding: 24px; flex-grow: 1; }
@@ -394,7 +363,6 @@
     }
 
     .card-desc { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; }
-    
     .card-meta {
       display: flex; justify-content: space-between;
       font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);
@@ -407,15 +375,11 @@
       width: 100%; padding: 14px;
       background: var(--text-main); color: var(--bg-base);
       border-radius: var(--radius-pill); font-weight: 600; font-size: 0.95rem;
-      transition: all 0.3s; cursor: pointer;
+      transition: background 0.3s, color 0.3s;
     }
-    .card:hover .card-btn {
-      background: var(--accent); color: #fff; box-shadow: 0 0 20px var(--accent-glow);
-    }
+    .card:hover .card-btn { background: var(--accent); color: #fff; }
 
-    /* =========================================
-       БЛОК "О НАС" (Bento Box)
-       ========================================= */
+    /* Bento (О нас) */
     .about-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -432,99 +396,50 @@
     }
 
     .bento-large { grid-column: span 2; }
-    
-    .bento-title {
-      font-size: 1.5rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 12px;
-    }
-
-    .bento-desc {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      line-height: 1.6;
-    }
-
-    .bento-icon {
-      width: 40px; height: 40px;
-      color: var(--accent);
-      margin-bottom: 24px;
-    }
-
-    .bento-stack {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 24px;
-    }
-
+    .bento-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 12px; }
+    .bento-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+    .bento-icon { width: 40px; height: 40px; color: var(--accent); margin-bottom: 24px; }
+    .bento-stack { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
     .stack-item {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.05); padding: 6px 12px;
+      border-radius: 6px; border: 1px solid var(--border-subtle);
     }
 
-    /* =========================================
-       КОНТАКТЫ И FAQ
-       ========================================= */
-    .support-layout {
-      display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px;
-    }
-
+    /* Поддержка */
+    .support-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; }
     .contact-card {
       display: flex; align-items: center; gap: 20px; padding: 20px;
-      border-radius: var(--radius-lg); transition: all 0.3s; margin-bottom: 16px;
+      border-radius: var(--radius-lg); transition: transform 0.3s; margin-bottom: 16px;
+      will-change: transform;
     }
     .contact-card:hover { transform: translateX(4px); }
-    
     .contact-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 
     .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    
-    .faq-item {
-      border-radius: var(--radius-md); overflow: hidden; transition: 0.3s;
-    }
-    
+    .faq-item { border-radius: var(--radius-md); overflow: hidden; transition: border-color 0.3s; }
     .faq-question {
       padding: 20px; font-size: 0.95rem; font-weight: 500; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center;
     }
-    
     .faq-answer {
       max-height: 0; overflow: hidden; padding: 0 20px;
       font-size: 0.9rem; color: var(--text-muted); transition: 0.4s ease;
     }
-    
     .faq-item.active { border-color: var(--accent); }
     .faq-item.active .faq-answer { max-height: 200px; padding-bottom: 20px; }
     .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); }
 
-    /* Футер */
-    .site-footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 48px 24px; text-align: center; color: var(--text-muted);
-      font-size: 0.85rem;
-    }
+    .site-footer { border-top: 1px solid var(--border-subtle); padding: 48px 24px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
 
-    /* Анимации */
     .reveal {
-      opacity: 0; 
-      transform: translateY(40px) scale(0.95);
-      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0; transform: translateY(40px) scale(0.95);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
       will-change: transform, opacity;
     }
-    .reveal.active { 
-      opacity: 1; 
-      transform: translateY(0) scale(1);
-    }
+    .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
 
-    /* =========================================
-       АДАПТАЦИЯ
-       ========================================= */
+    /* АДАПТАЦИЯ С СОХРАНЕНИЕМ ЭФФЕКТОВ */
     @media (max-width: 1024px) {
       .about-grid { grid-template-columns: 1fr 1fr; }
       .bento-large { grid-column: span 2; }
@@ -532,6 +447,17 @@
     }
 
     @media (max-width: 768px) {
+      /* Оптимизируем blur для мобилок (оставляем эффект, но снижаем нагрузку) */
+      .liquid-glass {
+        backdrop-filter: blur(8px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
+      }
+      
+      /* На мобилках наклон оставляем только для тач-событий (через JS), убираем hover-эффекты теней */
+      .card:hover, .liquid-glass:hover {
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0,0,0,0.5) !important;
+      }
+
       .site-header { width: calc(100% - 32px); top: 12px; padding: 0 4px; }
       .header-inner { height: 52px; padding: 0 12px; }
       
@@ -543,7 +469,6 @@
       
       .about-grid { grid-template-columns: 1fr; }
       .bento-large { grid-column: span 1; }
-
       .support-layout { grid-template-columns: 1fr; gap: 32px; }
       .faq-grid { grid-template-columns: 1fr; }
       .contact-card { flex-direction: row; text-align: left; }
@@ -561,13 +486,10 @@
 </head>
 <body>
 
-  <!-- Индикатор прокрутки -->
   <div class="scroll-progress" id="scroll-progress"></div>
-
   <div class="ambient-glow"></div>
   <canvas id="weather-canvas"></canvas>
 
-  <!-- Виджет погоды -->
   <div class="weather-widget liquid-glass">
     <button class="weather-btn active" data-weather="none" title="Выключить">🚫</button>
     <button class="weather-btn" data-weather="sunny" title="Солнце">☀️</button>
@@ -577,7 +499,6 @@
     <button class="weather-btn" data-weather="autumn" title="Осень">🍂</button>
   </div>
 
-  <!-- ПАРЯЩАЯ ШАПКА -->
   <header class="site-header liquid-glass">
     <div class="header-inner">
       <a href="#" class="logo">
@@ -594,7 +515,6 @@
   </header>
 
   <main>
-    <!-- Hero -->
     <section class="hero">
       <div class="floating-ui fui-1">SYS_VER: 2.5.0<br>STATUS: UNDETECTED</div>
       <div class="floating-ui fui-2">PING: 12 MS<br>FPS: 240</div>
@@ -609,7 +529,6 @@
       </div>
     </section>
 
-    <!-- О РАЗРАБОТКЕ -->
     <section id="about" class="section reveal">
       <div class="section-header">
         <h2 class="section-title">О разработке</h2>
@@ -666,18 +585,14 @@
       </div>
     </section>
 
-    <!-- ПРОЕКТЫ -->
     <section id="projects" class="section reveal">
       <div class="section-header">
         <h2 class="section-title">Наши проекты</h2>
         <p class="section-desc">Скачивайте актуальные версии софта. Все файлы проверены на вирусы.</p>
       </div>
-      <div class="grid" id="projects-grid">
-        <!-- Рендерится из JS -->
-      </div>
+      <div class="grid" id="projects-grid"></div>
     </section>
 
-    <!-- ПОДДЕРЖКА -->
     <section id="support" class="section reveal">
       <div class="section-header" style="text-align: left; margin-bottom: 40px;">
         <h2 class="section-title">Нужна помощь?</h2>
@@ -762,19 +677,23 @@
       }
     ];
 
+    // Переменная для throttle (оптимизация событий мыши)
+    let isTicking = false;
+    let mouseX = 0, mouseY = 0;
+    let activeElement = null;
+
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('year').textContent = new Date().getFullYear();
       renderProjects();
       initAccordion();
       initScrollReveal();
       initWeather();
-      init3DTilt();
+      init3DTilt(); // Наклон работает везде
       initScrollProgress();
     });
 
     function renderProjects() {
       const grid = document.getElementById('projects-grid');
-      
       grid.innerHTML = PROJECTS_DATA.map(project => `
         <a href="${project.link}" class="card liquid-glass tilt-element">
           <div class="card-header">
@@ -807,6 +726,7 @@
         </a>
       `).join('');
       
+      // Переинициализируем наклон для новых карточек
       init3DTilt();
     }
 
@@ -833,75 +753,113 @@
       document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     }
 
-    // Инициализация полосы прокрутки
     function initScrollProgress() {
       window.addEventListener('scroll', () => {
         const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
         const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
         const scrolled = (scrollTop / scrollHeight) * 100;
         document.getElementById('scroll-progress').style.width = scrolled + '%';
-      });
+      }, { passive: true });
     }
 
-    // 3D наклон + Светящаяся рамка
+    // 3D Наклон (ОПТИМИЗИРОВАННЫЙ)
     function init3DTilt() {
       const elements = document.querySelectorAll('.tilt-element');
       
       elements.forEach(el => {
-        el.addEventListener('mousemove', e => {
-          const rect = el.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          
-          // Для светящейся рамки
-          el.style.setProperty('--mouse-x', `${x}px`);
-          el.style.setProperty('--mouse-y', `${y}px`);
+        // Убираем старые слушатели, если функция вызывается повторно
+        el.removeEventListener('mousemove', onMouseMove);
+        el.removeEventListener('touchmove', onTouchMove);
+        el.removeEventListener('mouseleave', onMouseLeave);
+        el.removeEventListener('touchend', onMouseLeave);
 
-          // Для наклона
-          const centerX = rect.width / 2;
-          const centerY = rect.height / 2;
-          const rotateX = ((y - centerY) / centerY) * -5;
-          const rotateY = ((x - centerX) / centerX) * 5;
-          
-          el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
-          el.style.transition = 'transform 0.1s ease-out';
-        });
-        
-        el.addEventListener('mouseleave', () => {
+        function onMouseMove(e) {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          activeElement = el;
+          requestTiltUpdate();
+        }
+
+        function onTouchMove(e) {
+          mouseX = e.touches[0].clientX;
+          mouseY = e.touches[0].clientY;
+          activeElement = el;
+          requestTiltUpdate();
+        }
+
+        function onMouseLeave() {
           el.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`;
           el.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
-        });
+          activeElement = null;
+        }
+
+        el.addEventListener('mousemove', onMouseMove);
+        el.addEventListener('touchmove', onTouchMove, { passive: true });
+        el.addEventListener('mouseleave', onMouseLeave);
+        el.addEventListener('touchend', onMouseLeave);
       });
     }
 
-    // Погода
+    // Функция плавного обновления наклона (защита от лагов)
+    function requestTiltUpdate() {
+      if (!isTicking && activeElement) {
+        window.requestAnimationFrame(() => {
+          const rect = activeElement.getBoundingClientRect();
+          const x = mouseX - rect.left;
+          const y = mouseY - rect.top;
+          
+          activeElement.style.setProperty('--mouse-x', `${x}px`);
+          activeElement.style.setProperty('--mouse-y', `${y}px`);
+
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          
+          // Ограничиваем угол, чтобы не было слишком сильно
+          const rotateX = Math.max(-5, Math.min(5, ((y - centerY) / centerY) * -5));
+          const rotateY = Math.max(-5, Math.min(5, ((x - centerX) / centerX) * 5));
+          
+          activeElement.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+          activeElement.style.transition = 'transform 0.1s ease-out';
+          
+          isTicking = false;
+        });
+        isTicking = true;
+      }
+    }
+
+    // Погода (ОПТИМИЗИРОВАНА ДЛЯ ТЕЛЕФОНОВ)
     function initWeather() {
       const canvas = document.getElementById('weather-canvas');
       const ctx = canvas.getContext('2d');
       let width, height;
       let particles = [];
       let currentMode = 'none';
-      const mouse = { x: -1000, y: -1000 };
+      
+      // Оптимизация для Retina-экранов: рисуем в 1x вместо 3x
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); 
 
       const modes = {
         none: { count: 0 },
-        sunny: { count: 40, colors: ['rgba(255, 200, 50, 0.15)'], baseSize: 3, speedY: -0.5 },
-        rain: { count: 150, colors: ['rgba(150, 200, 255, 0.5)'], baseSize: 1, speedY: 25 },
-        snow: { count: 100, colors: ['rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.5)'], baseSize: 3, speedY: 2 },
-        spring: { count: 60, colors: ['rgba(255, 150, 200, 0.8)', 'rgba(255, 180, 220, 0.6)'], baseSize: 4, speedY: 2 },
-        autumn: { count: 60, colors: ['rgba(255, 100, 50, 0.8)', 'rgba(200, 150, 0, 0.7)'], baseSize: 4, speedY: 2.5 }
+        sunny: { count: 30, colors: ['rgba(255, 200, 50, 0.15)'], baseSize: 3, speedY: -0.5 },
+        rain: { count: 100, colors: ['rgba(150, 200, 255, 0.5)'], baseSize: 1, speedY: 25 },
+        snow: { count: 70, colors: ['rgba(255, 255, 255, 0.8)', 'rgba(255, 255, 255, 0.5)'], baseSize: 3, speedY: 2 },
+        spring: { count: 50, colors: ['rgba(255, 150, 200, 0.8)', 'rgba(255, 180, 220, 0.6)'], baseSize: 4, speedY: 2 },
+        autumn: { count: 50, colors: ['rgba(255, 100, 50, 0.8)', 'rgba(200, 150, 0, 0.7)'], baseSize: 4, speedY: 2.5 }
       };
 
       function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        width = canvas.width = window.innerWidth * dpr;
+        height = canvas.height = window.innerHeight * dpr;
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        ctx.scale(dpr, dpr);
       }
 
       class Particle {
         constructor() { this.reset(true); }
         reset(initial = false) {
-          this.x = Math.random() * width;
-          this.y = initial ? Math.random() * height : -50;
+          this.x = Math.random() * window.innerWidth;
+          this.y = initial ? Math.random() * window.innerHeight : -50;
           this.z = Math.random() * 0.5 + 0.5;
           const config = modes[currentMode];
           this.size = (Math.random() * config.baseSize + 1) * this.z;
@@ -929,15 +887,7 @@
             this.x += Math.sin(this.angle) * 2.5;
             this.angle += this.spin * 2;
           }
-          const dx = this.x - mouse.x;
-          const dy = this.y - mouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 150) {
-            const force = (150 - dist) / 150;
-            this.x += (dx / dist) * force * 5;
-            this.y += (dy / dist) * force * 5;
-          }
-          if (this.y > height + 50 || this.y < -50 || this.x < -50 || this.x > width + 50) {
+          if (this.y > window.innerHeight + 50 || this.y < -50 || this.x < -50 || this.x > window.innerWidth + 50) {
             this.reset();
           }
         }
@@ -979,7 +929,7 @@
       }
 
       function animate() {
-        ctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         if (currentMode !== 'none') {
           for (let i = 0; i < particles.length; i++) {
             particles[i].update();
@@ -999,10 +949,6 @@
       });
 
       window.addEventListener('resize', resize);
-      window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-      window.addEventListener('mouseout', () => { mouse.x = -1000; mouse.y = -1000; });
-      window.addEventListener('touchmove', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; }, { passive: true });
-      window.addEventListener('touchend', () => { mouse.x = -1000; mouse.y = -1000; });
       
       resize();
       initParticles();

@@ -4,14 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>BloodyTeeth — Premium Software</title>
+  <meta name="description" content="Эксклюзивный софт и модификации от команды разработчиков BloodyTeeth.">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  
-  <!-- Шахматы и сеть -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 
   <style>
     :root {
@@ -48,6 +45,7 @@
 
     section { content-visibility: auto; contain-intrinsic-size: 1000px; }
 
+    /* Шум (Noise) */
     body::after {
       content: '';
       position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: 0.04;
@@ -130,37 +128,42 @@
 
     .hero { padding: 200px 24px 80px; text-align: center; max-width: 1000px; margin: 0 auto; position: relative; }
 
-    .chess-trigger {
-      position: absolute; top: 220px; left: 20px;
-      font-size: 4.5rem; color: var(--accent); cursor: pointer;
-      filter: drop-shadow(0 0 20px var(--accent-glow));
-      transition: all var(--transition);
-      animation: floatPawn 3s ease-in-out infinite;
-      z-index: 10; user-select: none;
-    }
-    .chess-trigger:hover { transform: scale(1.2) rotate(-10deg); filter: drop-shadow(0 0 35px var(--accent)); }
-    @keyframes floatPawn {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-15px) scale(1.05); }
-    }
-
     .floating-ui { position: absolute; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); pointer-events: none; }
-    .fui-1 { top: 180px; right: 0px; text-align: right; }
+    .fui-1 { top: 180px; left: 0px; text-align: left; }
     .fui-2 { top: 300px; right: 0px; text-align: right; }
     .fui-3 { bottom: 80px; left: 0px; }
     .fui-4 { bottom: 130px; right: 0px; text-align: right; }
 
-    .hero-title { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; margin-bottom: 24px; background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 10px 30px rgba(255,255,255,0.1); }
+    .hero-subtitle-top {
+      font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.04em; margin-bottom: 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #a1a1a6 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 10px 30px rgba(255,255,255,0.1);
+    }
+
     .hero-desc { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 48px; line-height: 1.6; }
     .btn-main { display: inline-flex; align-items: center; gap: 8px; padding: 16px 32px; background: var(--text-main); color: var(--bg-base); border-radius: var(--radius-pill); font-weight: 600; transition: transform var(--transition); }
     .btn-main:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(255, 255, 255, 0.2); }
 
-    .section { padding: 80px 24px; max-width: 1200px; margin: 0 auto; }
+    .section { padding: 80px 24px; max-width: 1300px; margin: 0 auto; }
     .section-header { text-align: center; margin-bottom: 60px; }
     .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 16px; }
     .section-desc { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+    /* ИЗМЕНЕННАЯ СЕТКА: 4 в ряд */
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(4, 1fr); 
+      gap: 16px; 
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
     .card { border-radius: var(--radius-lg); display: flex; flex-direction: column; position: relative; will-change: transform; }
     
     .card::after {
@@ -170,27 +173,30 @@
     }
     .card:hover::after { opacity: 1; }
 
-    .card-header { padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; background: rgba(0, 0, 0, 0.3); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
-    .window-dots { display: flex; gap: 6px; margin-right: 16px; }
-    .window-dot { width: 10px; height: 10px; border-radius: 50%; }
+    /* УМЕНЬШЕННЫЕ ЭЛЕМЕНТЫ КАРТОЧКИ */
+    .card-header { padding: 10px 14px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; background: rgba(0, 0, 0, 0.3); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .window-dots { display: flex; gap: 4px; margin-right: 12px; }
+    .window-dot { width: 8px; height: 8px; border-radius: 50%; }
     .dot-red { background: #ff5f56; } .dot-yellow { background: #ffbd2e; } .dot-green { background: #27c93f; }
-    .window-title { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
-    .card-body { padding: 24px; flex-grow: 1; }
-    .card-top { display: flex; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
-    .card-title { font-size: 1.4rem; font-weight: 600; letter-spacing: -0.02em; }
-    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tag { font-family: var(--font-mono); font-size: 0.65rem; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--text-muted); }
-    .card-desc { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 24px; }
-    .card-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); padding-top: 16px; border-top: 1px dashed var(--border-subtle); }
-    .card-footer { padding: 0 24px 24px; }
-    .card-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: var(--text-main); color: var(--bg-base); border-radius: var(--radius-pill); font-weight: 600; transition: 0.3s; }
+    .window-title { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); }
+    
+    .card-body { padding: 16px; flex-grow: 1; }
+    .card-top { display: flex; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .card-title { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+    .card-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tag { font-family: var(--font-mono); font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: var(--text-muted); }
+    .card-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; }
+    .card-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); padding-top: 12px; border-top: 1px dashed var(--border-subtle); }
+    
+    .card-footer { padding: 0 16px 16px; }
+    .card-btn { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; background: var(--text-main); color: var(--bg-base); border-radius: var(--radius-pill); font-weight: 600; font-size: 0.85rem; transition: 0.3s; }
     .card:hover .card-btn { background: var(--accent); color: #fff; }
 
     .about-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
     .bento-box { border-radius: var(--radius-lg); padding: 32px; display: flex; flex-direction: column; justify-content: space-between; will-change: transform; }
     .bento-large { grid-column: span 2; }
     .bento-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 12px; }
-    .bento-desc { color: var(--text-muted); font-size: 0.95rem; }
+    .bento-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
     .bento-icon { width: 40px; height: 40px; color: var(--accent); margin-bottom: 24px; }
     .bento-stack { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
     .stack-item { font-family: var(--font-mono); font-size: 0.8rem; background: rgba(255, 255, 255, 0.05); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-subtle); }
@@ -212,94 +218,22 @@
     .reveal { opacity: 0; transform: translateY(40px) scale(0.95); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
     .reveal.active { opacity: 1; transform: translateY(0) scale(1); }
 
-    /* =========================================
-       ИСПРАВЛЕННЫЕ ШАХМАТЫ
-       ========================================= */
-    .chess-modal {
-      position: fixed; inset: 0; z-index: 999; background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s;
-    }
-    .chess-modal.open { opacity: 1; pointer-events: auto; }
-    
-    .chess-container {
-      width: 100%; max-width: 480px; padding: 24px; border-radius: var(--radius-lg);
-      background: var(--bg-surface); border: 1px solid var(--border-subtle);
-      transform: scale(0.95); transition: transform 0.3s; position: relative;
-    }
-    .chess-modal.open .chess-container { transform: scale(1); }
-    
-    .close-modal { position: absolute; top: 16px; right: 20px; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; background: none; border: none; }
-    .close-modal:hover { color: var(--accent); }
-    
-    .chess-lobby { display: flex; flex-direction: column; gap: 16px; text-align: center; }
-    .chess-lobby h3 { font-size: 1.5rem; }
-    .chess-lobby p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; }
-    
-    .chess-input { width: 100%; padding: 14px; border-radius: var(--radius-sm); background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border-subtle); color: white; font-family: var(--font-mono); text-align: center; font-size: 1.2rem; letter-spacing: 2px; text-transform: uppercase; }
-    .chess-input:focus { outline: none; border-color: var(--accent); }
-    
-    .chess-game { display: none; flex-direction: column; gap: 16px; }
-    .chess-game.active { display: flex; }
-    .game-info { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted); }
-    .game-info span { color: var(--accent); }
-    
-    .board-wrapper { 
-      position: relative; width: 100%; aspect-ratio: 1; 
-      border-radius: var(--radius-sm); overflow: hidden; 
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      background: #ebecd0; /* Фон доски */
-    }
-    
-    .chess-board { 
-      display: grid; 
-      grid-template-columns: repeat(8, minmax(0, 1fr)); 
-      grid-template-rows: repeat(8, minmax(0, 1fr)); 
-      width: 100%; height: 100%; 
-    }
-    
-    /* Исправленная клетка */
-    .square { 
-      display: flex; align-items: center; justify-content: center; 
-      font-size: clamp(1.2rem, 5vw, 2.2rem); /* Ограниченный размер */
-      cursor: pointer; user-select: none; position: relative;
-      min-width: 0; min-height: 0; /* Запрет на растягивание */
-    }
-    .square.light { background: #ebecd0; }
-    .square.dark { background: #739552; }
-    .square.selected { background: rgba(255, 42, 85, 0.7) !important; }
-    .square.valid-move::after { content: ''; position: absolute; width: 30%; height: 30%; background: rgba(0, 0, 0, 0.2); border-radius: 50%; }
-    
-    /* Обертка для фигуры */
-    .piece {
-      font-family: 'Arial Unicode MS', 'Segoe UI Symbol', sans-serif;
-      line-height: 1;
-      font-variant-emoji: text; /* Отключает цветные эмодзи */
-    }
-    .piece.white { color: #fff; text-shadow: 0 0 1px #000, 0 1px 1px rgba(0,0,0,0.6); }
-    .piece.black { color: #000; }
-    
-    .game-status { text-align: center; padding: 12px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.05); font-size: 0.9rem; }
-    .game-status.your-turn { border: 1px solid var(--accent); color: var(--accent); }
-    
-    .btn-chess { padding: 14px; border-radius: var(--radius-sm); border: none; background: var(--text-main); color: var(--bg-base); font-weight: 600; cursor: pointer; transition: 0.2s; }
-    .btn-chess:hover { background: var(--accent); color: #fff; }
-    .btn-chess.secondary { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-main); }
-    .btn-chess.secondary:hover { border-color: var(--accent); color: var(--accent); }
-
-    @media (max-width: 1024px) {
+    /* АДАПТИВ СЕТКИ */
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
       .about-grid { grid-template-columns: 1fr 1fr; }
       .bento-large { grid-column: span 2; }
       .floating-ui { display: none; }
-      .chess-trigger { left: 10px; font-size: 3.5rem; }
     }
     @media (max-width: 768px) {
-      .chess-trigger { top: 120px; left: 15px; font-size: 2.5rem; }
       .nav-links { display: none; }
       .site-header { width: calc(100% - 32px); top: 12px; }
       .hero { padding: 160px 20px 60px; }
       .weather-widget { top: auto; bottom: 20px; }
       .liquid-glass { backdrop-filter: blur(8px) saturate(150%) !important; -webkit-backdrop-filter: blur(8px) saturate(150%) !important; }
+      
+      .grid { grid-template-columns: 1fr; }
+      
       .about-grid { grid-template-columns: 1fr; }
       .bento-large { grid-column: span 1; }
       .support-layout { grid-template-columns: 1fr; gap: 32px; }
@@ -344,10 +278,8 @@
 
   <main>
     <section class="hero">
-      <div class="chess-trigger" id="chess-trigger" title="Играть в шахматы">♟</div>
-
-      <div class="floating-ui fui-1">SYS_VER: 2.5.0<br>STATUS: UNDETECTED</div>
-      <div class="floating-ui fui-2">PING: 12 MS<br>FPS: 240</div>
+      <div class="floating-ui fui-1">SYS_VER: 2.5.0<br>STATUS: UNDETECTED<br>USER: ADMIN</div>
+      <div class="floating-ui fui-2">PING: 12 MS<br>FPS: 240<br>MEM: 124 MB</div>
       <div class="floating-ui fui-3">[ X: 146 Y: 80 Z: 812 ]</div>
       <div class="floating-ui fui-4">[ SERVER: RU-01 ]<br>[ ONLINE: 4,120 ]</div>
 
@@ -390,6 +322,7 @@
       </div>
     </section>
 
+    <!-- ПРОЕКТЫ -->
     <section id="projects" class="section reveal">
       <div class="section-header">
         <h2 class="section-title">Наши проекты</h2>
@@ -398,6 +331,7 @@
       <div class="grid" id="projects-grid"></div>
     </section>
 
+    <!-- ПОДДЕРЖКА -->
     <section id="support" class="section reveal">
       <div class="section-header" style="text-align: left; margin-bottom: 40px;">
         <h2 class="section-title">Нужна помощь?</h2>
@@ -440,43 +374,6 @@
     <p>&copy; <span id="year"></span> BloodyTeeth. Designed for performance.</p>
   </footer>
 
-  <!-- МОДАЛЬНОЕ ОКНО ШАХМАТ -->
-  <div class="chess-modal" id="chess-modal">
-    <div class="chess-container">
-      <button class="close-modal" id="close-chess">&times;</button>
-      
-      <div class="chess-lobby" id="chess-lobby">
-        <h3>Шахматы</h3>
-        <p>Сыграйте с другом по сети или на одном устройстве.</p>
-        
-        <button class="btn-chess" id="btn-create-room" style="margin-bottom: 8px;">Создать сетевую игру</button>
-        <button class="btn-chess secondary" id="btn-local-game" style="margin-bottom: 16px;">Локальная игра (на 1 ПК)</button>
-        
-        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Или войдите по коду:</div>
-        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-          <input type="text" class="chess-input" id="join-code-input" placeholder="КОД" maxlength="6">
-          <button class="btn-chess secondary" id="btn-join-room">Войти</button>
-        </div>
-        
-        <div id="room-code-display" style="display: none; padding: 12px; background: rgba(255,42,85,0.1); border: 1px dashed var(--accent); border-radius: 8px;">
-          <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">Код для друга:</div>
-          <div style="font-family: var(--font-mono); font-size: 1.5rem; color: var(--accent);" id="room-code-text">------</div>
-        </div>
-      </div>
-
-      <div class="chess-game" id="chess-game">
-        <div class="game-info">
-          <div>Вы: <span id="my-color">Белые</span></div>
-          <div>Соперник: <span id="enemy-color">Черные</span></div>
-        </div>
-        <div class="board-wrapper liquid-glass" style="padding: 0; overflow: hidden;">
-          <div class="chess-board" id="chess-board"></div>
-        </div>
-        <div class="game-status" id="game-status">Ожидание...</div>
-      </div>
-    </div>
-  </div>
-
   <script>
     'use strict';
 
@@ -486,15 +383,50 @@
       initAccordion();
       initScrollReveal();
       initWeather();
-      initChess();
       initScrollProgress();
       init3DTilt();
     });
 
+    // ==========================================
+    // ТВОИ ФАЙЛЫ (Оставлено 4 проекта)
+    // ==========================================
     const PROJECTS_DATA = [
-      { title: "Bloody Teeth Menu", desc: "Расширенное меню с продвинутыми настройками. Плавная работа и стабильный инжект.", tags: ["Windows", "EXE"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/blooth_teeth_menu.zip", size: "92 MB", version: "v2.4.1", filename: "blooth_teeth_menu.exe" },
-      { title: "Discrod", desc: "Кастомный клиент для общения. Быстрый запуск и стабильная работа без зависаний.", tags: ["Windows", "EXE"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/discrod.zip", size: "30 MB", version: "v1.0.0", filename: "discrod.exe" },
-      { title: "UtilMod (Aficks 26.2)", desc: "Продвинутая модификация для Minecraft. Оптимизация FPS и расширенный геймплей.", tags: ["Minecraft", "JAR"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip", size: "0.4 MB", version: "v1.0.0", filename: "utilmod.jar" }
+      { 
+        title: "Bloody Teeth Menu", 
+        desc: "Расширенное меню с продвинутыми настройками. Плавная работа и стабильный инжект.", 
+        tags: ["Windows", "EXE"], 
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/blooth_teeth_menu.zip", 
+        size: "92 MB", 
+        version: "v2.4.1", 
+        filename: "blooth_teeth_menu.exe" 
+      },
+      { 
+        title: "Discrod", 
+        desc: "Кастомный клиент для общения. Быстрый запуск и стабильная работа без зависаний.", 
+        tags: ["Windows", "EXE"], 
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/discrod.zip", 
+        size: "30 MB", 
+        version: "v1.0.0", 
+        filename: "discrod.exe" 
+      },
+      { 
+        title: "UtilMod (Aficks 26.2)", 
+        desc: "Продвинутая модификация для Minecraft. Оптимизация FPS и расширенный геймплей.", 
+        tags: ["Minecraft", "JAR"], 
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip", 
+        size: "0.4 MB", 
+        version: "v1.0.0", 
+        filename: "utilmod.jar" 
+      },
+      { 
+        title: "Oldest Version", 
+        desc: "Старая версия софта. Может быть полезна для совместимости со старыми сборками или ПК.", 
+        tags: ["Windows", "ZIP"], 
+        link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/oldest.version.zip", 
+        size: "11 MB", 
+        version: "v0.9", 
+        filename: "oldest_version.zip" 
+      }
     ];
 
     function renderProjects() {
@@ -510,7 +442,7 @@
             <p class="card-desc">${project.desc}</p>
             <div class="card-meta"><span>SIZE: ${project.size}</span><span>VER: ${project.version}</span></div>
           </div>
-          <div class="card-footer"><div class="card-btn">Скачать архив</div></div>
+          <div class="card-footer"><div class="card-btn">Скачать файл</div></div>
         </a>
       `).join('');
       init3DTilt();
@@ -550,8 +482,10 @@
       elements.forEach(el => {
         el.removeEventListener('mousemove', onMouseMove);
         el.removeEventListener('mouseleave', onMouseLeave);
+        
         function onMouseMove(e) { mouseX = e.clientX; mouseY = e.clientY; activeElement = el; requestTiltUpdate(); }
         function onMouseLeave() { el.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1)`; el.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)'; activeElement = null; }
+        
         el.addEventListener('mousemove', onMouseMove);
         el.addEventListener('mouseleave', onMouseLeave);
       });
@@ -579,16 +513,23 @@
       const ctx = canvas.getContext('2d');
       let width, height, particles = [], currentMode = 'none';
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5); 
+      
       function resize() { width = canvas.width = window.innerWidth * dpr; height = canvas.height = window.innerHeight * dpr; canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px'; ctx.scale(dpr, dpr); }
       window.addEventListener('resize', resize); resize();
+
       document.querySelectorAll('.weather-btn').forEach(btn => {
-        btn.addEventListener('click', () => { document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentMode = btn.dataset.weather; });
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.weather-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active'); currentMode = btn.dataset.weather;
+        });
       });
+
       function animate() {
         ctx.clearRect(0,0,window.innerWidth, window.innerHeight);
         if (currentMode === 'snow') { if(particles.length < 50) particles.push({x: Math.random()*window.innerWidth, y: -10, s: Math.random()*3+1, v: Math.random()*2+1}); }
         else if (currentMode === 'rain') { if(particles.length < 100) particles.push({x: Math.random()*window.innerWidth, y: -10, s: 1, v: Math.random()*10+15, l: Math.random()*20+10}); }
         else { particles = []; }
+
         particles.forEach((p, i) => {
           p.y += p.v;
           if (currentMode === 'snow') { p.x += Math.sin(p.y/50); ctx.fillStyle = 'white'; ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fill(); }
@@ -598,168 +539,6 @@
         requestAnimationFrame(animate);
       }
       animate();
-    }
-
-    // ==========================================
-    // ШАХМАТЫ
-    // ==========================================
-    let peer = null;
-    let conn = null;
-    let game = new Chess();
-    let myColor = 'w';
-    let selectedSquare = null;
-    let isLocalGame = false;
-
-    const chessModal = document.getElementById('chess-modal');
-    const lobbyScreen = document.getElementById('chess-lobby');
-    const gameScreen = document.getElementById('chess-game');
-    const boardEl = document.getElementById('chess-board');
-    const statusEl = document.getElementById('game-status');
-
-    document.getElementById('chess-trigger').onclick = () => chessModal.classList.add('open');
-    document.getElementById('close-chess').onclick = () => {
-        chessModal.classList.remove('open');
-        if(conn) conn.close(); if(peer) peer.destroy();
-        lobbyScreen.style.display = 'flex'; gameScreen.classList.remove('active');
-        document.getElementById('room-code-display').style.display = 'none';
-        document.getElementById('btn-create-room').style.display = 'block';
-        document.getElementById('btn-local-game').style.display = 'block';
-        game = new Chess(); myColor = 'w'; isLocalGame = false; renderBoard();
-    };
-
-    function initChess() {
-        renderBoard();
-
-        document.getElementById('btn-local-game').onclick = () => {
-            isLocalGame = true;
-            startGame('w');
-        };
-
-        document.getElementById('btn-create-room').onclick = () => {
-            document.getElementById('btn-create-room').textContent = 'Загрузка...';
-            peer = new Peer('bloody-chess-' + Math.floor(Math.random() * 900000 + 100000));
-            peer.on('open', (id) => {
-                const shortId = id.replace('bloody-chess-', '');
-                document.getElementById('btn-create-room').style.display = 'none';
-                document.getElementById('btn-local-game').style.display = 'none';
-                document.getElementById('room-code-display').style.display = 'block';
-                document.getElementById('room-code-text').textContent = shortId;
-                myColor = 'w'; statusEl.textContent = 'Ожидание друга...';
-            });
-            peer.on('error', (err) => {
-                alert('Ошибка сети: ' + err.type + '. Попробуйте позже.');
-                document.getElementById('btn-create-room').textContent = 'Создать сетевую игру';
-            });
-            peer.on('connection', (connection) => {
-                conn = connection; setupConnection(); startGame('w');
-            });
-        };
-
-        document.getElementById('btn-join-room').onclick = () => {
-            const code = document.getElementById('join-code-input').value.trim();
-            if (!code) return alert('Введите код!');
-            document.getElementById('btn-join-room').textContent = '...';
-            peer = new Peer();
-            peer.on('open', () => {
-                conn = peer.connect('bloody-chess-' + code);
-                conn.on('open', () => { setupConnection(); startGame('b'); });
-                conn.on('error', () => {
-                    alert('Неверный код или хост не найден.');
-                    document.getElementById('btn-join-room').textContent = 'Войти';
-                });
-            });
-        };
-
-        function setupConnection() {
-            conn.on('data', (data) => {
-                if (data.type === 'move') {
-                    game.move({ from: data.from, to: data.to, promotion: 'q' });
-                    renderBoard(); updateStatus();
-                }
-            });
-            conn.on('close', () => { alert('Соперник отключился.'); document.getElementById('close-chess').click(); });
-        }
-
-        function startGame(color) {
-            myColor = color; game = new Chess();
-            lobbyScreen.style.display = 'none'; gameScreen.classList.add('active');
-            if (isLocalGame) {
-                document.getElementById('my-color').textContent = 'Белые';
-                document.getElementById('enemy-color').textContent = 'Черные';
-            } else {
-                document.getElementById('my-color').textContent = myColor === 'w' ? 'Белые' : 'Черные';
-                document.getElementById('enemy-color').textContent = myColor === 'w' ? 'Черные' : 'Белые';
-            }
-            renderBoard(); updateStatus();
-        }
-    }
-
-    function renderBoard() {
-        boardEl.innerHTML = '';
-        const board = game.board();
-        board.forEach((row, r) => {
-            row.forEach((piece, c) => {
-                const sq = document.createElement('div');
-                const isLight = (r + c) % 2 === 0;
-                sq.className = `square ${isLight ? 'light' : 'dark'}`;
-                const file = 'abcdefgh'[c]; const rank = 8 - r; const coord = file + rank;
-                sq.dataset.coord = coord;
-                
-                if (piece) {
-                    const span = document.createElement('span');
-                    span.className = `piece ${piece.color === 'w' ? 'white' : 'black'}`;
-                    const symbols = { 
-                        p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', 
-                        P: '♙', R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔' 
-                    };
-                    const type = piece.color === 'w' ? piece.type.toUpperCase() : piece.type;
-                    // Добавляем \uFE0E, чтобы отключить эмодзи и принудительно сделать текст
-                    span.textContent = symbols[type] + '\uFE0E';
-                    sq.appendChild(span);
-                }
-                
-                sq.onclick = () => handleSquareClick(coord, sq);
-                if (selectedSquare === coord) sq.classList.add('selected');
-                boardEl.appendChild(sq);
-            });
-        });
-    }
-
-    function handleSquareClick(coord) {
-        if (!isLocalGame && game.turn() !== myColor) return;
-        if (selectedSquare) {
-            const move = { from: selectedSquare, to: coord, promotion: 'q' };
-            if (game.move(move)) {
-                selectedSquare = null; renderBoard(); updateStatus();
-                if (!isLocalGame && conn) conn.send({ type: 'move', from: move.from, to: move.to });
-            } else { selectedSquare = null; renderBoard(); }
-        } else {
-            const piece = game.get(coord);
-            if (piece && (isLocalGame || piece.color === myColor)) {
-                selectedSquare = coord; renderBoard();
-                game.moves({ square: coord, verbose: true }).forEach(m => {
-                    const el = document.querySelector(`.square[data-coord="${m.to}"]`);
-                    if (el) el.classList.add('valid-move');
-                });
-            }
-        }
-    }
-
-    function updateStatus() {
-        if (game.game_over()) {
-            statusEl.textContent = 'Игра окончена! ' + (game.in_checkmate() ? 'Мат!' : 'Ничья.');
-            statusEl.classList.remove('your-turn'); return;
-        }
-        if (isLocalGame) {
-            statusEl.textContent = `Сейчас ходят: ${game.turn() === 'w' ? 'Белые' : 'Черные'}`;
-            statusEl.classList.add('your-turn');
-            return;
-        }
-        if (game.turn() === myColor) { 
-            statusEl.textContent = 'Ваш ход'; statusEl.classList.add('your-turn'); 
-        } else { 
-            statusEl.textContent = 'Ход соперника...'; statusEl.classList.remove('your-turn'); 
-        }
     }
   </script>
 </body>

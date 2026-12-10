@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -28,8 +28,15 @@
       --radius-pill: 980px;
       --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
       --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+      --font-serif: 'Fraunces', Georgia, serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --blur: 24px;
+    }
+
+    /* Тонкое зерно поверх всего — даёт тактильность вместо плоской заливки */
+    .grain {
+      position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0.025; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -132,18 +139,37 @@
 
     /* ===== Hero ===== */
     .hero {
-      padding: 170px 24px 100px; text-align: center; max-width: 860px; margin: 0 auto;
+      padding: 180px 24px 110px; text-align: center; max-width: 900px; margin: 0 auto; position: relative;
     }
     .eyebrow {
       font-size: 0.8rem; font-weight: 600; color: var(--accent);
-      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 18px;
+      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px;
+      display: inline-flex; align-items: center; gap: 8px;
     }
+    .eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft); animation: pulse-dot 2.4s ease-in-out infinite;
+    }
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); } 50% { box-shadow: 0 0 0 7px transparent; } }
+
     .hero-title {
-      font-size: clamp(2.6rem, 7vw, 5.2rem); font-weight: 700; line-height: 1.04;
-      letter-spacing: -0.03em; margin-bottom: 20px;
+      font-size: clamp(2.6rem, 7.4vw, 5.6rem); font-weight: 800; line-height: 1.02;
+      letter-spacing: -0.035em; margin-bottom: 22px;
+    }
+    .hero-title .word { display: inline-block; overflow: hidden; vertical-align: top; }
+    .hero-title .word > span {
+      display: inline-block;
       background: linear-gradient(180deg, #ffffff 0%, #c2c2c7 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      transform: translateY(110%); transition: transform 0.75s var(--ease);
     }
+    .hero.in .hero-title .word > span { transform: translateY(0); }
+    .hero-title em {
+      font-style: italic; font-family: var(--font-serif); font-weight: 500;
+      background: linear-gradient(135deg, var(--accent) 0%, #7ad0ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
     .hero-desc {
       font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--text-secondary);
       max-width: 580px; margin: 0 auto 40px; font-weight: 400; line-height: 1.5;
@@ -151,11 +177,32 @@
     .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .btn-lg { font-size: 1rem; padding: 13px 28px; }
 
+    /* Бегущая строка стека/ценностей под hero — авторская деталь вместо тишины */
+    .marquee { margin-top: 70px; border-top: 1px solid var(--surface-border); border-bottom: 1px solid var(--surface-border); overflow: hidden; }
+    .marquee-track {
+      display: flex; width: max-content; gap: 48px; padding: 16px 0;
+      animation: marquee-scroll 28s linear infinite;
+    }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .marquee-item {
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-tertiary);
+      letter-spacing: 0.04em; display: flex; align-items: center; gap: 10px; white-space: nowrap;
+    }
+    .marquee-item::before { content: '◆'; color: var(--accent); font-size: 0.6rem; }
+    @keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
     /* ===== Sections ===== */
     .section { padding: 96px 24px; max-width: 1100px; margin: 0 auto; }
     .section-header { text-align: center; margin-bottom: 52px; }
+    .section-kicker {
+      font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-tertiary);
+      letter-spacing: 0.06em; display: block; margin-bottom: 10px;
+    }
     .section-title {
       font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px;
+    }
+    .section-title em {
+      font-style: italic; font-family: var(--font-serif); font-weight: 500; color: var(--text-secondary);
     }
     .section-desc { color: var(--text-secondary); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.5; }
 
@@ -258,7 +305,12 @@
     .faq-icon { transition: transform 0.3s var(--ease); flex-shrink: 0; margin-left: 12px; color: var(--text-tertiary); font-weight: 300; }
     .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); }
 
-    .site-footer { border-top: 1px solid var(--surface-border); padding: 40px 24px; text-align: center; color: var(--text-tertiary); font-size: 0.8rem; }
+    .site-footer { border-top: 1px solid var(--surface-border); padding: 48px 24px 40px; text-align: center; color: var(--text-tertiary); font-size: 0.8rem; }
+    .footer-signature { font-family: var(--font-serif); font-style: italic; font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 14px; }
+    .footer-accent { color: var(--accent); font-style: normal; font-family: var(--font); font-weight: 600; }
+
+    /* Магнитные кнопки — слегка тянутся к курсору внутри своей зоны */
+    .magnetic { transition: transform 0.2s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
 
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
     .reveal.active { opacity: 1; transform: translateY(0); }
@@ -355,6 +407,9 @@
       .reveal { transition: none; opacity: 1; transform: none; }
       .feature-card, .card, .review-card, .stat-box { transition: none; opacity: 1; transform: none; }
       .ambient { transition: none; }
+      .hero-title .word > span { transition: none; transform: none; }
+      .marquee-track { animation: none; }
+      .eyebrow::before { animation: none; }
       html { scroll-behavior: auto; }
     }
   </style>
@@ -363,6 +418,7 @@
 
   <div class="scroll-progress" id="scroll-progress"></div>
   <div class="ambient"></div>
+  <div class="grain"></div>
 
   <header class="site-header">
     <div class="header-inner">
@@ -413,13 +469,19 @@
   </div>
 
   <main>
-    <section class="hero">
-      <div class="eyebrow reveal">Software</div>
-      <h1 class="hero-title reveal" style="transition-delay:0.06s">BloodyTeeth.<br>Сделано для скорости.</h1>
-      <p class="hero-desc reveal" style="transition-delay:0.12s">Чистый интерфейс, минимальная нагрузка на систему и регулярные обновления — всё, что нужно от хорошего софта.</p>
-      <div class="hero-actions reveal" style="transition-delay:0.18s">
-        <a href="#projects" class="btn btn-primary btn-lg">Смотреть проекты</a>
-        <a href="#about" class="btn btn-ghost btn-lg">Узнать больше</a>
+    <section class="hero" id="hero">
+      <div class="eyebrow reveal">Software, сделанный с душой</div>
+      <h1 class="hero-title">
+        <span class="word"><span>BloodyTeeth.</span></span><br>
+        <span class="word"><span>Сделано</span></span> <span class="word"><span>для</span></span> <span class="word"><span><em>скорости</em>.</span></span>
+      </h1>
+      <p class="hero-desc reveal" style="transition-delay:0.3s">Чистый интерфейс, минимальная нагрузка на систему и регулярные обновления — всё, что нужно от хорошего софта.</p>
+      <div class="hero-actions reveal" style="transition-delay:0.38s">
+        <a href="#projects" class="btn btn-primary btn-lg magnetic">Смотреть проекты</a>
+        <a href="#about" class="btn btn-ghost btn-lg magnetic">Узнать больше</a>
+      </div>
+      <div class="marquee reveal" style="transition-delay:0.46s">
+        <div class="marquee-track" id="marquee-track"></div>
       </div>
     </section>
 
@@ -434,7 +496,8 @@
 
     <section id="about" class="section reveal">
       <div class="section-header">
-        <h2 class="section-title">О разработке</h2>
+        <span class="section-kicker">01 — Философия</span>
+        <h2 class="section-title">О <em>разработке</em></h2>
         <p class="section-desc">Команда инженеров, создающая продуманные решения для гейминга и не только.</p>
       </div>
       <div class="feature-grid">
@@ -471,7 +534,8 @@
 
     <section id="projects" class="section reveal">
       <div class="section-header">
-        <h2 class="section-title">Наши проекты</h2>
+        <span class="section-kicker">02 — Каталог</span>
+        <h2 class="section-title">Наши <em>проекты</em></h2>
         <p class="section-desc">Скачивайте актуальные версии софта. Все файлы проверены на вирусы.</p>
       </div>
       <div class="grid" id="projects-grid"></div>
@@ -479,7 +543,8 @@
 
     <section id="changelog" class="section reveal">
       <div class="section-header">
-        <h2 class="section-title">История обновлений</h2>
+        <span class="section-kicker">03 — Журнал</span>
+        <h2 class="section-title">История <em>обновлений</em></h2>
         <p class="section-desc">Что изменилось в последних версиях и что мы готовим дальше.</p>
       </div>
       <div class="timeline" id="changelog-timeline"></div>
@@ -487,7 +552,8 @@
 
     <section id="reviews" class="section reveal">
       <div class="section-header">
-        <h2 class="section-title">Отзывы пользователей</h2>
+        <span class="section-kicker">04 — Голоса</span>
+        <h2 class="section-title">Отзывы <em>пользователей</em></h2>
         <p class="section-desc">Что говорят те, кто уже пользуется нашим софтом.</p>
       </div>
       <div class="reviews-grid" id="reviews-grid"></div>
@@ -540,7 +606,8 @@
   </main>
 
   <footer class="site-footer">
-    <p>&copy; <span id="year"></span> BloodyTeeth</p>
+    <p class="footer-signature">Спроектировано и собрано вручную — <span class="footer-accent">BloodyTeeth</span></p>
+    <p>&copy; <span id="year"></span> BloodyTeeth. Все права защищены.</p>
   </footer>
 
   <script>
@@ -564,8 +631,38 @@
       initHeaderScroll();
       initAmbientParallax();
       initTimelineReveal();
-      if (IS_FINE_POINTER) initSpotlight();
+      initHeroReveal();
+      renderMarquee();
+      if (IS_FINE_POINTER) { initSpotlight(); initMagnetic(); }
     });
+
+    // Запускает kinetic-анимацию заголовка hero сразу при загрузке
+    function initHeroReveal() {
+      const hero = document.getElementById('hero');
+      requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('in')));
+    }
+
+    const MARQUEE_ITEMS = ['Оптимизация под слабые ПК', 'Обновления каждую неделю', 'Ручная проверка файлов', 'Открытый фидбек', 'C++ / Python / Rust', 'Поддержка в Telegram'];
+    function renderMarquee() {
+      const track = document.getElementById('marquee-track');
+      if (!track) return;
+      const items = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(t => `<span class="marquee-item">${t}</span>`).join('');
+      track.innerHTML = items;
+    }
+
+    // Кнопки слегка "тянутся" к курсору, пока он внутри их зоны
+    function initMagnetic() {
+      if (PREFERS_REDUCED_MOTION) return;
+      document.querySelectorAll('.magnetic').forEach(el => {
+        el.addEventListener('mousemove', (e) => {
+          const rect = el.getBoundingClientRect();
+          const relX = (e.clientX - rect.left - rect.width / 2) * 0.25;
+          const relY = (e.clientY - rect.top - rect.height / 2) * 0.35;
+          el.style.transform = `translate(${relX}px, ${relY}px)`;
+        });
+        el.addEventListener('mouseleave', () => { el.style.transform = ''; });
+      });
+    }
 
     // Шапка темнеет и получает тень после небольшого скролла — как на apple.com
     function initHeaderScroll() {
@@ -624,10 +721,42 @@
     const PROJECT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18"></path></svg>`;
 
     const PROJECTS_DATA = [
-      { title: "Bloody Teeth Menu", desc: "Расширенное меню с продвинутыми настройками. Плавная работа и стабильный результат.", tags: ["Windows", "EXE"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/blooth_teeth_menu.zip", size: "92 MB", version: "v2.4.1", filename: "blooth_teeth_menu.exe" },
-      { title: "UtilMod (Aficks 26.2)", desc: "Продвинутая модификация для Minecraft. Оптимизация FPS и расширенный геймплей.", tags: ["Minecraft", "JAR"], link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip", size: "0.4 MB", version: "v1.0.0", filename: "utilmod.jar" },
-      { title: "Telephonia", desc: "Кастомный клиент для общения. Быстрый запуск, минималистичный дизайн и стабильная работа.", tags: ["Windows", "EXE"], link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/telephonia.zip", size: "30 MB", version: "v1.0.0", filename: "telephonia.exe" },
-      { title: "Chess", desc: "Классические шахматы. Нативный клиент, работает без интернета, с красивым интерфейсом.", tags: ["Windows", "ZIP"], link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/chess.zip", size: "11 MB", version: "v1.0", filename: "chess.zip" }
+      { 
+        title: "Bloody Teeth Menu", 
+        desc: "Расширенное меню с продвинутыми настройками. Плавная работа и стабильный результат.", 
+        tags: ["Windows", "EXE"], 
+        link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/Blooth_Teeth_Menu.zip", 
+        size: "92 MB", 
+        version: "v2.4.1", 
+        filename: "blooth_teeth_menu.exe" 
+      },
+      { 
+        title: "UtilMod (Aficks 26.2)", 
+        desc: "Продвинутая модификация для Minecraft. Оптимизация FPS и расширенный геймплей.", 
+        tags: ["Minecraft", "JAR"], 
+        link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip", 
+        size: "0.4 MB", 
+        version: "v1.0.0", 
+        filename: "utilmod.jar" 
+      },
+      { 
+        title: "Telephonia", 
+        desc: "Кастомный клиент для общения. Быстрый запуск, минималистичный дизайн и стабильная работа.", 
+        tags: ["Windows", "EXE"], 
+        link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/telephonia.zip", 
+        size: "30 MB", 
+        version: "v1.0.0", 
+        filename: "telephonia.exe" 
+      },
+      { 
+        title: "Chess", 
+        desc: "Классические шахматы. Нативный клиент, работает без интернета, с красивым интерфейсом.", 
+        tags: ["Windows", "ZIP"], 
+        link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/chess.zip", 
+        size: "11 MB", 
+        version: "v1.0", 
+        filename: "chess.zip" 
+      }
     ];
 
     function renderProjects() {

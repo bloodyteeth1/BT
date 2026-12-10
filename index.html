@@ -33,7 +33,6 @@
       --blur: 24px;
     }
 
-    /* Тонкое зерно поверх всего — даёт тактильность вместо плоской заливки */
     .grain {
       position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0.025; mix-blend-mode: overlay;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -79,7 +78,6 @@
     }
     .glass:hover { background: var(--surface-hover); }
 
-    /* Мягкий spotlight за курсором — только на устройствах с настоящей мышью */
     .spotlight::before {
       content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
       background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 60%);
@@ -177,7 +175,6 @@
     .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .btn-lg { font-size: 1rem; padding: 13px 28px; }
 
-    /* Бегущая строка стека/ценностей под hero — авторская деталь вместо тишины */
     .marquee { margin-top: 70px; border-top: 1px solid var(--surface-border); border-bottom: 1px solid var(--surface-border); overflow: hidden; }
     .marquee-track {
       display: flex; width: max-content; gap: 48px; padding: 16px 0;
@@ -290,46 +287,166 @@
     .review-name { font-size: 0.84rem; font-weight: 600; }
     .review-role { font-size: 0.73rem; color: var(--text-tertiary); }
 
-    /* ===== Support ===== */
-    .support-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 44px; }
-    .contact-card { display: flex; align-items: center; gap: 18px; padding: 20px; border-radius: var(--radius-l); margin-bottom: 14px; }
-    .contact-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
-    .contact-name { font-size: 0.98rem; font-weight: 600; margin-bottom: 3px; }
-    .contact-handle { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); }
+    /* ===== Support Section ===== */
+    .support-layout { display: grid; grid-template-columns: 340px 1fr; gap: 40px; align-items: start; }
+    
+    .support-sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .support-card {
+      display: flex; flex-direction: column; gap: 8px; padding: 20px;
+      border-radius: var(--radius-l); background: var(--bg-elevated);
+      border: 1px solid var(--surface-border); transition: all 0.3s var(--ease);
+      cursor: pointer; text-align: left;
+    }
+    .support-card:hover { border-color: var(--accent); background: var(--surface-hover); }
+    
+    .support-card-header { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.98rem; }
+    .support-card-header svg { width: 20px; height: 20px; color: var(--text-secondary); }
+    .support-card:hover .support-card-header svg { color: var(--accent); }
+    
+    .support-card p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; }
+    .support-card .link-arrow { font-size: 0.8rem; font-weight: 500; color: var(--text); margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; }
+    .support-card:hover .link-arrow { color: var(--accent); }
 
+    /* FAQ Right Side */
     .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .faq-item { border-radius: var(--radius-m); overflow: hidden; }
-    .faq-question { padding: 18px 20px; font-size: 0.92rem; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .faq-answer { max-height: 0; overflow: hidden; padding: 0 20px; font-size: 0.87rem; color: var(--text-secondary); transition: max-height 0.4s var(--ease), padding 0.4s var(--ease); line-height: 1.55; }
+    .faq-item { 
+      border-radius: var(--radius-m); background: var(--bg-elevated); border: 1px solid var(--surface-border);
+      overflow: hidden; transition: 0.3s var(--ease); 
+    }
+    .faq-item:hover { border-color: var(--surface-border); background: var(--surface-hover); }
+    .faq-question { 
+      padding: 18px 20px; font-size: 0.9rem; font-weight: 500; cursor: pointer; 
+      display: flex; justify-content: space-between; align-items: center; 
+    }
+    .faq-question .num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-tertiary); margin-right: 12px; }
+    
+    .faq-answer { 
+      max-height: 0; overflow: hidden; padding: 0 20px 0 48px; 
+      font-size: 0.85rem; color: var(--text-secondary); transition: max-height 0.4s var(--ease), padding 0.4s var(--ease); line-height: 1.55; 
+    }
     .faq-item.active .faq-answer { max-height: 220px; padding-bottom: 18px; }
-    .faq-icon { transition: transform 0.3s var(--ease); flex-shrink: 0; margin-left: 12px; color: var(--text-tertiary); font-weight: 300; }
-    .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); }
-
-    .site-footer { border-top: 1px solid var(--surface-border); padding: 48px 24px 40px; text-align: center; color: var(--text-tertiary); font-size: 0.8rem; }
-    .footer-signature { font-family: var(--font-serif); font-style: italic; font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 14px; }
-    .footer-accent { color: var(--accent); font-style: normal; font-family: var(--font); font-weight: 600; }
-
-    /* Магнитные кнопки — слегка тянутся к курсору внутри своей зоны */
-    .magnetic { transition: transform 0.2s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-
-    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
-    .reveal.active { opacity: 1; transform: translateY(0); }
-
-    /* Каскадное появление карточек внутри секции, когда она попадает в кадр */
-    .feature-card, .card, .review-card, .stat-box {
-      opacity: 0; transform: translateY(18px) scale(0.98);
-      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    .faq-icon { 
+      transition: transform 0.3s var(--ease); flex-shrink: 0; margin-left: 12px; 
+      color: var(--text-tertiary); font-weight: 300; font-size: 1.2rem;
+      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; border: 1px solid var(--surface-border);
     }
-    .reveal.active .feature-card, .reveal.active .card, .reveal.active .review-card, .reveal.active .stat-box {
-      opacity: 1; transform: translateY(0) scale(1);
-    }
-    .reveal.active .feature-card:nth-child(1), .reveal.active .card:nth-child(1), .reveal.active .review-card:nth-child(1), .reveal.active .stat-box:nth-child(1) { transition-delay: 0.02s; }
-    .reveal.active .feature-card:nth-child(2), .reveal.active .card:nth-child(2), .reveal.active .review-card:nth-child(2), .reveal.active .stat-box:nth-child(2) { transition-delay: 0.09s; }
-    .reveal.active .feature-card:nth-child(3), .reveal.active .card:nth-child(3), .reveal.active .review-card:nth-child(3), .reveal.active .stat-box:nth-child(3) { transition-delay: 0.16s; }
-    .reveal.active .feature-card:nth-child(4), .reveal.active .card:nth-child(4), .reveal.active .stat-box:nth-child(4) { transition-delay: 0.23s; }
-    .reveal.active .feature-card:nth-child(5) { transition-delay: 0.3s; }
+    .faq-item:hover .faq-icon { border-color: var(--text-secondary); color: var(--text); }
+    .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); border-color: var(--accent); }
 
-    /* ===== Review modal ===== */
+    /* =========================================
+       BASE KNOWLEDGE
+       ========================================= */
+    .kb-overlay {
+      position: fixed; inset: 0; z-index: 1000; display: none; background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .kb-overlay.open { display: flex; }
+    
+    .kb-modal {
+      width: 100%; max-width: 1200px; height: 85vh; max-height: 850px;
+      background: #0d0d0f; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-l); display: flex; overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05) inset;
+      transform: scale(0.98) translateY(10px); opacity: 0; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .kb-overlay.open .kb-modal { transform: scale(1) translateY(0); opacity: 1; }
+    
+    .kb-sidebar {
+      width: 320px; background: #08080a; border-right: 1px solid rgba(255,255,255,0.06);
+      padding: 32px 24px; display: flex; flex-direction: column; overflow-y: auto;
+    }
+    .kb-sidebar-header {
+      font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; 
+      letter-spacing: 0.1em; color: var(--text-tertiary); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .kb-sidebar-header svg { width: 16px; height: 16px; color: var(--text-tertiary); }
+    
+    .kb-search-wrapper { position: relative; margin-bottom: 24px; }
+    .kb-search-wrapper svg {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--text-tertiary); pointer-events: none;
+    }
+    .kb-search {
+      width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px; padding: 10px 14px 10px 40px; color: var(--text); font-size: 0.9rem; font-family: var(--font);
+      transition: all 0.3s;
+    }
+    .kb-search:focus { outline: none; border-color: var(--accent); background: rgba(255,255,255,0.06); }
+    
+    .kb-nav { display: flex; flex-direction: column; gap: 8px; }
+    
+    /* СТИЛИ КНОПОК КАТЕГОРИЙ (Как просил юзер) */
+    .kb-nav-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; color: var(--text-secondary);
+      cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 500;
+      background: #000000;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .kb-nav-item:hover { background: #111111; border-color: rgba(255,255,255,0.3); color: var(--text); }
+    .kb-nav-item.active { 
+      background: #000000; 
+      border: 1px solid #ffffff; 
+      color: #ffffff; 
+      box-shadow: 0 0 10px rgba(255,255,255,0.1); 
+    }
+    
+    .kb-nav-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-tertiary); }
+    
+    .kb-main {
+      flex-grow: 1; padding: 48px 64px; overflow-y: auto; position: relative;
+      background: linear-gradient(180deg, #111113 0%, #0d0d0f 100%);
+    }
+    .kb-close {
+      position: absolute; top: 32px; right: 32px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-secondary); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .kb-close:hover { background: rgba(255,255,255,0.12); color: var(--text); transform: rotate(90deg); }
+    
+    .kb-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .kb-desc { color: var(--text-secondary); font-size: 1rem; margin-bottom: 40px; }
+    
+    /* Контейнер для статей */
+    #kb-articles-container { display: flex; flex-direction: column; gap: 12px; }
+
+    .kb-article {
+      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;
+      overflow: hidden; transition: all 0.3s;
+    }
+    .kb-article:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+    
+    .kb-article-header {
+      padding: 22px 24px; font-size: 1.05rem; font-weight: 500; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 20px; color: var(--text);
+    }
+    .kb-article-num { 
+      font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-tertiary); 
+      padding-top: 2px; width: 24px;
+    }
+    .kb-article-title { flex-grow: 1; line-height: 1.4; }
+    .kb-article-icon { color: var(--text-tertiary); transition: transform 0.3s; }
+    
+    .kb-article-body {
+      max-height: 0; overflow: hidden; padding: 0 24px 0 68px;
+      font-size: 0.95rem; color: var(--text-secondary); line-height: 1.65;
+      transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), padding 0.4s;
+    }
+    .kb-article-body strong { color: var(--text); font-weight: 500; }
+    .kb-article.active { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); }
+    .kb-article.active .kb-article-body { max-height: 300px; padding-bottom: 24px; }
+    .kb-article.active .kb-article-icon { transform: rotate(45deg); color: var(--accent); }
+    
+    .kb-empty {
+      text-align: center; color: var(--text-tertiary); padding: 40px 0; font-size: 0.95rem;
+    }
+
+    /* =========================================
+       Review Modal & Toast
+       ========================================= */
     .modal-overlay {
       position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
       padding: 20px; background: rgba(0, 0, 0, 0.7);
@@ -369,13 +486,39 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* ===== Responsive ===== */
+    .site-footer { border-top: 1px solid var(--surface-border); padding: 48px 24px 40px; text-align: center; color: var(--text-tertiary); font-size: 0.8rem; }
+    .footer-signature { font-family: var(--font-serif); font-style: italic; font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 14px; }
+    .footer-accent { color: var(--accent); font-style: normal; font-family: var(--font); font-weight: 600; }
+
+    .magnetic { transition: transform 0.2s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    .feature-card, .card, .review-card, .stat-box {
+      opacity: 0; transform: translateY(18px) scale(0.98);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    }
+    .reveal.active .feature-card, .reveal.active .card, .reveal.active .review-card, .reveal.active .stat-box {
+      opacity: 1; transform: translateY(0) scale(1);
+    }
+    .reveal.active .feature-card:nth-child(1), .reveal.active .card:nth-child(1), .reveal.active .review-card:nth-child(1), .reveal.active .stat-box:nth-child(1) { transition-delay: 0.02s; }
+    .reveal.active .feature-card:nth-child(2), .reveal.active .card:nth-child(2), .reveal.active .review-card:nth-child(2), .reveal.active .stat-box:nth-child(2) { transition-delay: 0.09s; }
+    .reveal.active .feature-card:nth-child(3), .reveal.active .card:nth-child(3), .reveal.active .review-card:nth-child(3), .reveal.active .stat-box:nth-child(3) { transition-delay: 0.16s; }
+    .reveal.active .feature-card:nth-child(4), .reveal.active .card:nth-child(4), .reveal.active .stat-box:nth-child(4) { transition-delay: 0.23s; }
+    .reveal.active .feature-card:nth-child(5) { transition-delay: 0.3s; }
+
     @media (max-width: 1100px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .feature-grid { grid-template-columns: 1fr 1fr; }
       .feature-large { grid-column: span 2; }
       .grid { grid-template-columns: repeat(2, 1fr); }
       .reviews-grid { grid-template-columns: 1fr 1fr; }
+      .support-layout { grid-template-columns: 1fr; }
+      
+      .kb-modal { flex-direction: column; }
+      .kb-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--surface-border); padding: 20px; }
+      .kb-main { padding: 32px; }
     }
 
     @media (max-width: 768px) {
@@ -386,11 +529,12 @@
       .feature-large { grid-column: span 1; }
       .grid { grid-template-columns: 1fr; }
       .reviews-grid { grid-template-columns: 1fr; }
-      .support-layout { grid-template-columns: 1fr; gap: 28px; }
       .faq-grid { grid-template-columns: 1fr; }
       .timeline-date { float: none; display: block; margin-top: 3px; }
       :root { --blur: 12px; }
       .header-actions .btn { padding: 7px 12px; font-size: 0.72rem; }
+      .faq-answer { padding-left: 20px; }
+      .kb-article-body { padding-left: 24px; }
     }
 
     @media (max-width: 480px) {
@@ -440,6 +584,7 @@
     </div>
   </header>
 
+  <!-- Модалка отзыва -->
   <div class="modal-overlay" id="review-modal-overlay">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
       <button type="button" class="modal-close" id="review-modal-close" aria-label="Закрыть">✕</button>
@@ -465,6 +610,43 @@
         </div>
         <button type="submit" class="btn btn-primary btn-lg submit-btn">Опубликовать</button>
       </form>
+    </div>
+  </div>
+
+  <!-- БАЗА ЗНАНИЙ -->
+  <div class="kb-overlay" id="kb-overlay">
+    <div class="kb-modal" role="dialog" aria-modal="true">
+      <div class="kb-sidebar">
+        <div class="kb-sidebar-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          База знаний
+        </div>
+        
+        <div class="kb-search-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" class="kb-search" id="kb-search-input" placeholder="Поиск по вопросам...">
+        </div>
+        
+        <div class="kb-nav">
+          <button class="kb-nav-item active" data-category="general">Общее</button>
+          <button class="kb-nav-item" data-category="bloody">Bloody Teeth Menu</button>
+          <button class="kb-nav-item" data-category="telephonia">Telephonia</button>
+          <button class="kb-nav-item" data-category="utilmod">UtilMod</button>
+          <button class="kb-nav-item" data-category="chess">Chess</button>
+          <button class="kb-nav-item" data-category="install">Установка и запуск</button>
+        </div>
+      </div>
+      
+      <div class="kb-main">
+        <button class="kb-close" id="kb-close" title="Закрыть">✕</button>
+        
+        <h2 class="kb-title" id="kb-title">Общее</h2>
+        <p class="kb-desc" id="kb-desc">Ответы на базовые вопросы о наших проектах.</p>
+        
+        <div id="kb-articles-container">
+          <!-- Статьи будут рендериться через JS -->
+        </div>
+      </div>
     </div>
   </div>
 
@@ -560,45 +742,99 @@
     </section>
 
     <section id="support" class="section reveal">
-      <div class="section-header" style="text-align:left; margin-bottom:36px;">
-        <h2 class="section-title">Нужна помощь?</h2>
-        <p class="section-desc" style="margin:0;">Ответы на частые вопросы. Если чего-то не хватает — напишите нам.</p>
+      <div class="section-header">
+        <span class="section-kicker">05 — Помощь</span>
+        <h2 class="section-title">Нужна <em>помощь?</em></h2>
+        <p class="section-desc">Ответы на самые частые вопросы. Если чего-то не хватает — напишите нам.</p>
       </div>
+      
       <div class="support-layout">
-        <div>
-          <a href="https://t.me/BloodyTeeth1" target="_blank" rel="noopener" class="contact-card glass">
-            <img src="https://ui-avatars.com/api/?name=BT&background=1a1a1d&color=0a84ff&rounded=true&size=100" alt="Author" class="contact-avatar" loading="lazy">
-            <div><div class="contact-name">Связаться с автором</div><div class="contact-handle">@BloodyTeeth1</div></div>
+        <div class="support-sidebar">
+          <a href="https://discord.gg/example" target="_blank" class="support-card">
+            <div class="support-card-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              Связаться в Discord
+            </div>
+            <p>Живой чат, конфиги и помощь от команды и сообщества.</p>
+            <div class="link-arrow">Открыть Discord <span>→</span></div>
           </a>
-          <a href="https://t.me/The_bloody_canal" target="_blank" rel="noopener" class="contact-card glass">
-            <img src="https://ui-avatars.com/api/?name=Canal&background=1a1a1d&color=0a84ff&rounded=true&size=100" alt="Channel" class="contact-avatar" loading="lazy">
-            <div><div class="contact-name">Telegram-канал</div><div class="contact-handle">@The_bloody_canal</div></div>
+          
+          <a href="https://t.me/BloodyTeeth1" target="_blank" class="support-card">
+            <div class="support-card-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+              Связаться в Telegram
+            </div>
+            <p>Поддержка в личных сообщениях: @BloodyTeeth1.</p>
+            <div class="link-arrow">Открыть Telegram <span>→</span></div>
           </a>
+
+          <div class="support-card" id="open-kb-btn">
+            <div class="support-card-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+              Открыть базу знаний
+            </div>
+            <p>Ответы на частые вопросы о проектах, установке и работе софта.</p>
+            <div class="link-arrow">Открыть базу знаний <span>→</span></div>
+          </div>
         </div>
+
+        <!-- ОБНОВЛЕННЫЙ FAQ -->
         <div class="faq-grid">
-          <div class="faq-item glass">
-            <div class="faq-question">Как установить мод? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Скачайте .jar файл и переместите его в папку <code>.minecraft/mods</code>. Убедитесь, что у вас установлен Forge или Fabric.</div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">01</span> Как установить Bloody Teeth Menu на Fortnite? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Скачайте архив с нашего сайта, распакуйте и запустите лоадер от имени администратора. Затем откройте Fortnite и нажмите клавишу Insert (или ту, что указана в настройках) для вызова оверлея.</div>
           </div>
-          <div class="faq-item glass">
-            <div class="faq-question">Браузер блокирует EXE <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Это нормально. Браузеры всегда предупреждают при скачивании .exe. Нажмите «Сохранить» в загрузках.</div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">02</span> Чем Telephonia отличается от Discord? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Telephonia — это наш аналог. Он потребляет в 2 раза меньше оперативной памяти, не требует обновлений каждую неделю и гарантирует максимальную приватность ваших переписок.</div>
           </div>
-          <div class="faq-item glass">
-            <div class="faq-question">Windows Defender ругается <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Из-за защиты системы Windows может выдавать ложное срабатывание на новые файлы. Нажмите «Подробнее» → «Выполнить в любом случае».</div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">03</span> Какая версия Minecraft нужна для UtilMod? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Наш мод работает на базе загрузчика <strong>Fabric 26.2</strong>. Убедитесь, что вы установили соответствующую версию Forge/Fabric и Java перед запуском игры.</div>
           </div>
-          <div class="faq-item glass">
-            <div class="faq-question">Где найти инструкции? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Все гайды и новости публикуются в нашем Telegram-канале.</div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">04</span> В чем фишка вашего клиента Chess? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Это нативный десктопный клиент для Windows. Он работает абсолютно без интернета, весит всего 11 МБ и имеет темный минималистичный интерфейс без рекламы.</div>
           </div>
-          <div class="faq-item glass">
-            <div class="faq-question">Как часто выходят обновления? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">В среднем раз в 1-2 недели. Следите за разделом «Обновления» и Telegram-каналом.</div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">05</span> Где скачать последние версии программ? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Все актуальные версии находятся в разделе «Проекты» на этом сайте. Мы загружаем файлы на безопасные сервера GitHub.</div>
           </div>
-          <div class="faq-item glass">
-            <div class="faq-question">Можно ли предложить идею? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Да, мы открыты к фидбеку. Пишите автору в Telegram — лучшие идеи попадают в ближайший релиз.</div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">06</span> Лоадер не запускается, что делать? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Добавьте папку с программой в исключения вашего антивируса (Windows Defender), запустите файл от имени администратора и проверьте наличие библиотек C++.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">07</span> Какие системные требования? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Для всех наших программ достаточно Windows 10/11 (64-bit), 8 ГБ ОЗУ и стабильного интернет-соединения.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">08</span> Есть ли в файлах вирусы? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Нет, каждый файл проверяется вручную перед загрузкой. Если антивирус ругается, это ложное срабатывание из-за специфики файлов (например, .exe).</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">09</span> Могут ли забанить в Fortnite за меню? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Bloody Teeth Menu использует внешний оверлей и не внедряется в память игры, что делает его безопасным. Однако мы не даем 100% гарантии от блокировок.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">10</span> Как часто выходят обновления? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Мы стараемся выпускать патчи каждую неделю или сразу после выхода обновлений Fortnite и Minecraft.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">11</span> Где хранить конфиги для Bloody Teeth Menu? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Конфиги сохраняются в папке с самой программой. Вы можете скопировать их на флешку или отправить другу.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">12</span> Можно ли использовать софт на двух ПК? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Нет, лицензия привязывается к одному железу (HWID). При смене ПК вам нужно будет сбросить ключ через поддержку.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">13</span> Что делать при ошибке "Crash"? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Проверьте целостность файлов игры, обновите драйвера видеокарты и убедитесь, что используете последнюю версию нашего софта.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-question"><span class="num">14</span> Как связаться с поддержкой? <span class="faq-icon">+</span></div>
+            <div class="faq-answer">Напишите нам в Telegram (@BloodyTeeth1) или в Discord. Мы отвечаем в течение 1-2 часов.</div>
           </div>
         </div>
       </div>
@@ -615,7 +851,6 @@
 
     const IS_TOUCH = matchMedia('(hover: none)').matches;
     const PREFERS_REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     const IS_FINE_POINTER = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -623,7 +858,7 @@
       renderProjects();
       renderChangelog();
       renderReviews();
-      initAccordion();
+      initAccordions();
       initScrollReveal();
       initScrollProgress();
       initCounters();
@@ -633,10 +868,10 @@
       initTimelineReveal();
       initHeroReveal();
       renderMarquee();
+      initKBModal();
       if (IS_FINE_POINTER) { initSpotlight(); initMagnetic(); }
     });
 
-    // Запускает kinetic-анимацию заголовка hero сразу при загрузке
     function initHeroReveal() {
       const hero = document.getElementById('hero');
       requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('in')));
@@ -650,7 +885,6 @@
       track.innerHTML = items;
     }
 
-    // Кнопки слегка "тянутся" к курсору, пока он внутри их зоны
     function initMagnetic() {
       if (PREFERS_REDUCED_MOTION) return;
       document.querySelectorAll('.magnetic').forEach(el => {
@@ -664,7 +898,6 @@
       });
     }
 
-    // Шапка темнеет и получает тень после небольшого скролла — как на apple.com
     function initHeaderScroll() {
       const header = document.querySelector('.site-header');
       let ticking = false;
@@ -678,7 +911,6 @@
       }, { passive: true });
     }
 
-    // Лёгкий параллакс фонового свечения при скролле
     function initAmbientParallax() {
       if (PREFERS_REDUCED_MOTION) return;
       let ticking = false;
@@ -693,7 +925,6 @@
       }, { passive: true });
     }
 
-    // Точки таймлайна "выстреливают" при появлении в вьюпорте
     function initTimelineReveal() {
       const items = document.querySelectorAll('.timeline-item');
       if (!items.length) return;
@@ -706,9 +937,8 @@
       items.forEach(i => observer.observe(i));
     }
 
-    // Мягкий spotlight-курсор на стеклянных карточках (только десктоп с мышью)
     function initSpotlight() {
-      document.querySelectorAll('.feature-card.glass, .card.glass, .review-card.glass').forEach(el => {
+      document.querySelectorAll('.feature-card.glass, .card.glass, .review-card.glass, .support-card').forEach(el => {
         el.classList.add('spotlight');
         el.addEventListener('mousemove', (e) => {
           const rect = el.getBoundingClientRect();
@@ -723,7 +953,7 @@
     const PROJECTS_DATA = [
       { 
         title: "Bloody Teeth Menu", 
-        desc: "Расширенное меню с продвинутыми настройками. Плавная работа и стабильный результат.", 
+        desc: "Расширенное меню с продвинутыми настройками для Fortnite. Плавная работа и стабильный результат.", 
         tags: ["Windows", "EXE"], 
         link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/Blooth_Teeth_Menu.zip", 
         size: "92 MB", 
@@ -732,7 +962,7 @@
       },
       { 
         title: "UtilMod (Aficks 26.2)", 
-        desc: "Продвинутая модификация для Minecraft. Оптимизация FPS и расширенный геймплей.", 
+        desc: "Продвинутая модификация для Minecraft (Fabric 26.2). Оптимизация FPS и расширенный геймплей.", 
         tags: ["Minecraft", "JAR"], 
         link: "https://github.com/urikds70851-dev/BloodyTeeth1/releases/download/v1.0/utilmod.zip", 
         size: "0.4 MB", 
@@ -741,7 +971,7 @@
       },
       { 
         title: "Telephonia", 
-        desc: "Кастомный клиент для общения. Быстрый запуск, минималистичный дизайн и стабильная работа.", 
+        desc: "Кастомный клиент для общения (аналог Discord). Быстрый запуск, минималистичный дизайн и стабильная работа.", 
         tags: ["Windows", "EXE"], 
         link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/telephonia.zip", 
         size: "30 MB", 
@@ -834,7 +1064,7 @@
       `).join('');
     }
 
-    function initAccordion() {
+    function initAccordions() {
       document.querySelectorAll('.faq-question').forEach(btn => {
         btn.addEventListener('click', () => {
           const item = btn.parentElement;
@@ -940,6 +1170,186 @@
         stars.forEach(s => s.classList.remove('selected'));
         closeModal();
         showToast('Спасибо! Ваш отзыв опубликован.');
+      });
+    }
+
+    // ==========================================
+    // БАЗА ЗНАНИЙ (РАБОЧАЯ)
+    // ==========================================
+    const KB_DATA = [
+      {
+        cat: 'general',
+        title: 'Что такое проекты BloodyTeeth?',
+        content: 'BloodyTeeth — это студия, разрабатывающая премиальный софт для гейминга и общения. В наш каталог входят: <strong>Bloody Teeth Menu</strong> (для Fortnite), <strong>Telephonia</strong> (аналог Discord) и <strong>UtilMod</strong> (универсальный мод для Minecraft).'
+      },
+      {
+        cat: 'bloody',
+        title: 'Для чего нужен Bloody Teeth Menu?',
+        content: 'Это продвинутый инструмент, по функционалу напоминающий Gear Up, но созданный специально для <strong>Fortnite</strong>. Программа предоставляет удобный оверлей, позволяет тонко настраивать графику и визуальные эффекты для максимального комфорта.'
+      },
+      {
+        cat: 'bloody',
+        title: 'Как установить Bloody Teeth Menu?',
+        content: 'Скачайте лоадер с нашего сайта, запустите его от имени администратора. После успешной установки зайдите в Fortnite и нажмите клавишу <strong>Insert</strong> для открытия меню на экране.'
+      },
+      {
+        cat: 'telephonia',
+        title: 'Что такое Telephonia и чем она лучше Discord?',
+        content: 'Это наш собственный <strong>аналог Discord</strong>. Легкий клиент для общения с голосовыми каналами и текстовыми чатами. Потребляет в 2 раза меньше оперативной памяти, не требует обновлений каждую неделю и гарантирует приватность переписок.'
+      },
+      {
+        cat: 'telephonia',
+        title: 'Как создать свой сервер в Telephonia?',
+        content: 'Откройте клиент, нажмите на плюсик в левой панели и выберите «Создать сервер». Пригласите друзей по уникальной ссылке или коду.'
+      },
+      {
+        cat: 'utilmod',
+        title: 'Что делает UtilMod?',
+        content: 'Это универсальный мод для Minecraft на базе <strong>Fabric 26.2</strong>. Он объединяет в себе оптимизацию FPS, улучшенный рендер, полезные интерфейсные фишки и настройки для комфортного геймплея.'
+      },
+      {
+        cat: 'utilmod',
+        title: 'Какая версия Minecraft нужна для UtilMod?',
+        content: 'Мод требует установленный загрузчик <strong>Fabric</strong> версии <strong>26.2</strong> и соответствующую версию Java. На других версиях игра может вылететь.'
+      },
+      {
+        cat: 'chess',
+        title: 'Как работает ваш клиент Chess?',
+        content: 'Это нативный десктопный клиент для Windows. Он работает абсолютно <strong>без интернета</strong>, весит всего 11 МБ и имеет темный минималистичный интерфейс без рекламы.'
+      },
+      {
+        cat: 'chess',
+        title: 'Поддерживает ли Chess игру по сети?',
+        content: 'На данный момент клиент рассчитан на игру с ИИ или с другом на одном компьютере (хотсит). Онлайн-режим находится в разработке.'
+      },
+      {
+        cat: 'install',
+        title: 'Как часто выходят обновления?',
+        content: 'Мы стараемся выпускать патчи каждую неделю или сразу после выхода крупных обновлений в играх (например, новый сезон в Fortnite или патч в Minecraft).'
+      },
+      {
+        cat: 'install',
+        title: 'Windows Defender ругается на файлы.',
+        content: 'Из-за специфики неподписанных .exe файлов антивирус может выдавать ложное срабатывание. Добавьте папку с программой в исключения.'
+      }
+    ];
+
+    let currentCategory = 'general';
+    let currentSearchQuery = '';
+
+    function initKBModal() {
+      const overlay = document.getElementById('kb-overlay');
+      const openBtn = document.getElementById('open-kb-btn');
+      const closeBtn = document.getElementById('kb-close');
+      const searchInput = document.getElementById('kb-search-input');
+      const navItems = document.querySelectorAll('.kb-nav-item');
+      const titleEl = document.getElementById('kb-title');
+      const descEl = document.getElementById('kb-desc');
+
+      const catTitles = {
+        'general': 'Общее',
+        'bloody': 'Bloody Teeth Menu (Fortnite)',
+        'telephonia': 'Telephonia (Аналог Discord)',
+        'utilmod': 'UtilMod (Minecraft)',
+        'chess': 'Chess (Шахматы)',
+        'install': 'Установка и запуск'
+      };
+
+      const catDescs = {
+        'general': 'Ответы на базовые вопросы о студии и проектах.',
+        'bloody': 'Всё, что нужно знать о нашем меню для Fortnite.',
+        'telephonia': 'Инструкции по работе с клиентом для общения.',
+        'utilmod': 'Гайды и ответы по модификации для Minecraft.',
+        'chess': 'Вопросы по нативному клиенту шахмат.',
+        'install': 'Решение проблем с запуском и обновлением файлов.'
+      };
+
+      function renderArticles() {
+        const container = document.getElementById('kb-articles-container');
+        
+        // 1. Фильтрация по категории
+        let filtered = KB_DATA.filter(item => item.cat === currentCategory);
+        
+        // 2. Фильтрация по поиску
+        if (currentSearchQuery) {
+          const query = currentSearchQuery.toLowerCase();
+          filtered = filtered.filter(item => 
+            item.title.toLowerCase().includes(query) || 
+            item.content.toLowerCase().includes(query)
+          );
+        }
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="kb-empty">По вашему запросу ничего не найдено.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map((item, index) => `
+          <div class="kb-article">
+            <div class="kb-article-header">
+              <div class="kb-article-num">${String(index + 1).padStart(2, '0')}</div>
+              <div class="kb-article-title">${item.title}</div>
+              <div class="kb-article-icon">+</div>
+            </div>
+            <div class="kb-article-body">
+              ${item.content}
+            </div>
+          </div>
+        `).join('');
+
+        // Добавляем слушатели кликов на новые статьи
+        container.querySelectorAll('.kb-article-header').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const article = btn.parentElement;
+            const isActive = article.classList.contains('active');
+            container.querySelectorAll('.kb-article').forEach(a => a.classList.remove('active'));
+            if (!isActive) article.classList.add('active');
+          });
+        });
+      }
+
+      // Обработчики открытия/закрытия
+      openBtn.addEventListener('click', () => { 
+        overlay.classList.add('open'); 
+        document.body.style.overflow = 'hidden'; 
+        renderArticles();
+      });
+      
+      closeBtn.addEventListener('click', () => { 
+        overlay.classList.remove('open'); 
+        document.body.style.overflow = ''; 
+      });
+      
+      overlay.addEventListener('click', (e) => { 
+        if (e.target === overlay) {
+          overlay.classList.remove('open'); 
+          document.body.style.overflow = ''; 
+        }
+      });
+
+      // Обработчик поиска
+      searchInput.addEventListener('input', (e) => {
+        currentSearchQuery = e.target.value;
+        renderArticles();
+      });
+
+      // Обработчики кликов по категориям
+      navItems.forEach(item => {
+        item.addEventListener('click', () => {
+          // Обновляем активный класс
+          navItems.forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          
+          // Меняем категорию
+          currentCategory = item.dataset.category;
+          
+          // Обновляем заголовок
+          titleEl.textContent = catTitles[currentCategory];
+          descEl.textContent = catDescs[currentCategory];
+          
+          // Перерисовываем статьи
+          renderArticles();
+        });
       });
     }
 

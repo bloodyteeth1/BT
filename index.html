@@ -378,7 +378,6 @@
     
     .kb-nav { display: flex; flex-direction: column; gap: 8px; }
     
-    /* СТИЛИ КНОПОК КАТЕГОРИЙ (Как просил юзер) */
     .kb-nav-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; color: var(--text-secondary);
@@ -410,7 +409,6 @@
     .kb-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
     .kb-desc { color: var(--text-secondary); font-size: 1rem; margin-bottom: 40px; }
     
-    /* Контейнер для статей */
     #kb-articles-container { display: flex; flex-direction: column; gap: 12px; }
 
     .kb-article {
@@ -1267,10 +1265,8 @@
       function renderArticles() {
         const container = document.getElementById('kb-articles-container');
         
-        // 1. Фильтрация по категории
         let filtered = KB_DATA.filter(item => item.cat === currentCategory);
         
-        // 2. Фильтрация по поиску
         if (currentSearchQuery) {
           const query = currentSearchQuery.toLowerCase();
           filtered = filtered.filter(item => 
@@ -1297,7 +1293,6 @@
           </div>
         `).join('');
 
-        // Добавляем слушатели кликов на новые статьи
         container.querySelectorAll('.kb-article-header').forEach(btn => {
           btn.addEventListener('click', () => {
             const article = btn.parentElement;
@@ -1308,7 +1303,6 @@
         });
       }
 
-      // Обработчики открытия/закрытия
       openBtn.addEventListener('click', () => { 
         overlay.classList.add('open'); 
         document.body.style.overflow = 'hidden'; 
@@ -1327,27 +1321,21 @@
         }
       });
 
-      // Обработчик поиска
       searchInput.addEventListener('input', (e) => {
         currentSearchQuery = e.target.value;
         renderArticles();
       });
 
-      // Обработчики кликов по категориям
       navItems.forEach(item => {
         item.addEventListener('click', () => {
-          // Обновляем активный класс
           navItems.forEach(i => i.classList.remove('active'));
           item.classList.add('active');
           
-          // Меняем категорию
           currentCategory = item.dataset.category;
           
-          // Обновляем заголовок
           titleEl.textContent = catTitles[currentCategory];
           descEl.textContent = catDescs[currentCategory];
           
-          // Перерисовываем статьи
           renderArticles();
         });
       });

@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:ital,wght@0,500;1,500&family=JetBrains+Mono:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -20,8 +20,8 @@
       --text: #f5f5f7;
       --text-secondary: #a1a1a6;
       --text-tertiary: #6e6e73;
-      --accent: #0a84ff;
-      --accent-soft: rgba(10, 132, 255, 0.16);
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.14);
       --radius-s: 12px;
       --radius-m: 18px;
       --radius-l: 28px;
@@ -34,7 +34,7 @@
     }
 
     .grain {
-      position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0.025; mix-blend-mode: overlay;
+      position: fixed; inset: 0; z-index: 9998; pointer-events: none; opacity: 0.04; mix-blend-mode: overlay;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     }
 
@@ -43,12 +43,49 @@
 
     body {
       font-family: var(--font);
-      background: var(--bg);
+      background: #000000;
       color: var(--text);
       line-height: 1.47059;
       letter-spacing: -0.01em;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+    }
+
+    /* ===== ФОН ===== */
+    #space-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: -3; pointer-events: none; background: #000000;
+    }
+
+    .tech-grid {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 96px 96px;
+      mask-image: radial-gradient(circle at 50% 45%, black 15%, transparent 82%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 15%, transparent 82%);
+    }
+
+    .space-vignette {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, transparent 22%, rgba(0,0,0,0.78) 78%, #000000 100%);
+    }
+
+    /* ===== ЭКРАН ПРИ ВХОДЕ ===== */
+    #intro-overlay {
+      position: fixed; inset: 0; z-index: 10000; background: #000000;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.85s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.85s cubic-bezier(0.25, 0.1, 0.25, 1);
+      cursor: pointer;
+    }
+    #intro-overlay.hidden { opacity: 0; transform: scale(1.03); pointer-events: none; }
+    #intro-canvas { width: 100%; height: 100%; display: block; }
+    .intro-skip {
+      position: absolute; bottom: 28px; right: 28px;
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: rgba(255,255,255,0.28); letter-spacing: 0.08em;
+      text-transform: uppercase; pointer-events: none; user-select: none;
     }
 
     section { content-visibility: auto; contain-intrinsic-size: 900px; }
@@ -57,39 +94,39 @@
 
     .ambient {
       position: fixed; top: -30vh; left: 50%; transform: translateX(-50%) translateY(var(--ambient-shift, 0px));
-      width: 70vw; height: 50vh; z-index: -1; pointer-events: none;
-      background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
-      filter: blur(90px); opacity: 0.7;
+      width: 70vw; height: 50vh; z-index: -2; pointer-events: none;
+      background: radial-gradient(circle, rgba(255,255,255,0.045) 0%, transparent 70%);
+      filter: blur(90px); opacity: 0.55;
       transition: transform 0.2s linear;
     }
 
     .scroll-progress {
       position: fixed; top: 0; left: 0; height: 2px; width: 0%;
-      background: var(--accent); z-index: 9999;
+      background: #ffffff; z-index: 9999;
     }
 
     .glass {
-      background: var(--surface);
+      background: rgba(10, 10, 12, 0.55);
       backdrop-filter: blur(var(--blur)) saturate(160%);
       -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
       border: 1px solid var(--surface-border);
       position: relative; overflow: hidden;
       transition: background 0.4s var(--ease), border-color 0.4s var(--ease), transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
     }
-    .glass:hover { background: var(--surface-hover); }
+    .glass:hover { background: rgba(20, 20, 24, 0.7); }
 
     .spotlight::before {
       content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
-      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.06), transparent 60%);
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.07), transparent 60%);
       transition: opacity 0.3s var(--ease);
     }
     .spotlight:hover::before { opacity: 1; }
     .spotlight > * { position: relative; z-index: 1; }
 
     @media (hover: hover) and (pointer: fine) {
-      .feature-card.glass:hover, .card.glass:hover, .review-card.glass:hover, .contact-card.glass:hover {
+      .feature-card.glass:hover, .card.glass:hover {
         transform: translateY(-4px);
-        box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+        box-shadow: 0 16px 40px rgba(0,0,0,0.6);
       }
     }
 
@@ -103,9 +140,9 @@
       transition: background 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
     }
     .site-header.scrolled {
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       border-bottom-color: rgba(255,255,255,0.08);
-      box-shadow: 0 1px 24px rgba(0,0,0,0.3);
+      box-shadow: 0 1px 24px rgba(0,0,0,0.4);
     }
     .logo svg { transition: transform 0.4s var(--ease); }
     .logo:hover svg { transform: rotate(90deg); }
@@ -116,10 +153,7 @@
     .logo { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
     .logo svg { width: 16px; height: 16px; color: var(--text); }
     .nav-links { display: flex; gap: 28px; }
-    .nav-link {
-      font-size: 0.78rem; font-weight: 400; color: var(--text-secondary);
-      transition: color 0.2s var(--ease);
-    }
+    .nav-link { font-size: 0.78rem; font-weight: 400; color: var(--text-secondary); transition: color 0.2s var(--ease); }
     .nav-link:hover { color: var(--text); }
     .header-actions { display: flex; align-items: center; gap: 10px; }
     .btn {
@@ -128,27 +162,25 @@
       transition: background 0.25s var(--ease), transform 0.15s var(--ease), box-shadow 0.25s var(--ease);
       white-space: nowrap; display: inline-flex; align-items: center; justify-content: center;
     }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-primary:hover { background: #2a93ff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(10,132,255,0.35); }
+    .btn-primary { background: #ffffff; color: #000000; }
+    .btn-primary:hover { background: #e2e2e6; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,255,255,0.18); }
     .btn-primary:active { transform: translateY(0) scale(0.97); box-shadow: none; }
     .btn-ghost { background: rgba(255,255,255,0.08); color: var(--text); }
     .btn-ghost:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
     .btn-ghost:active { transform: translateY(0) scale(0.97); }
 
     /* ===== Hero ===== */
-    .hero {
-      padding: 180px 24px 110px; text-align: center; max-width: 900px; margin: 0 auto; position: relative;
-    }
+    .hero { padding: 180px 24px 110px; text-align: center; max-width: 900px; margin: 0 auto; position: relative; }
     .eyebrow {
-      font-size: 0.8rem; font-weight: 600; color: var(--accent);
+      font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);
       text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 20px;
       display: inline-flex; align-items: center; gap: 8px;
     }
     .eyebrow::before {
-      content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft); animation: pulse-dot 2.4s ease-in-out infinite;
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.15); animation: pulse-dot 2.4s ease-in-out infinite;
     }
-    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); } 50% { box-shadow: 0 0 0 7px transparent; } }
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,255,255,0.15); } 50% { box-shadow: 0 0 0 7px transparent; } }
 
     .hero-title {
       font-size: clamp(2.6rem, 7.4vw, 5.6rem); font-weight: 800; line-height: 1.02;
@@ -164,7 +196,7 @@
     .hero.in .hero-title .word > span { transform: translateY(0); }
     .hero-title em {
       font-style: italic; font-family: var(--font-serif); font-weight: 500;
-      background: linear-gradient(135deg, var(--accent) 0%, #7ad0ff 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #9ca3af 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
@@ -185,7 +217,7 @@
       font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-tertiary);
       letter-spacing: 0.04em; display: flex; align-items: center; gap: 10px; white-space: nowrap;
     }
-    .marquee-item::before { content: '◆'; color: var(--accent); font-size: 0.6rem; }
+    .marquee-item::before { content: '◆'; color: #ffffff; font-size: 0.6rem; }
     @keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
     /* ===== Sections ===== */
@@ -198,51 +230,41 @@
     .section-title {
       font-size: clamp(1.9rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.025em; margin-bottom: 14px;
     }
-    .section-title em {
-      font-style: italic; font-family: var(--font-serif); font-weight: 500; color: var(--text-secondary);
-    }
+    .section-title em { font-style: italic; font-family: var(--font-serif); font-weight: 500; color: var(--text-secondary); }
     .section-desc { color: var(--text-secondary); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.5; }
 
     /* ===== Stats ===== */
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--surface-border); border-radius: var(--radius-l); overflow: hidden; border: 1px solid var(--surface-border); }
-    .stat-box { background: var(--bg-elevated); padding: 36px 20px; text-align: center; }
-    .stat-value {
-      font-size: clamp(1.9rem, 3.6vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em;
-      color: var(--text); margin-bottom: 6px; font-variant-numeric: tabular-nums;
-    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--surface-border); border-radius: var(--radius-l); overflow: hidden; border: 1px solid var(--surface-border); }
+    .stat-box { background: rgba(8, 8, 10, 0.78); padding: 36px 20px; text-align: center; }
+    .stat-value { font-size: clamp(1.9rem, 3.6vw, 2.5rem); font-weight: 700; letter-spacing: -0.02em; color: var(--text); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
     .stat-label { font-size: 0.82rem; color: var(--text-tertiary); }
 
     /* ===== Feature grid (about) ===== */
     .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .feature-card {
-      border-radius: var(--radius-l); padding: 32px; display: flex; flex-direction: column;
-    }
+    .feature-card { border-radius: var(--radius-l); padding: 32px; display: flex; flex-direction: column; }
     .feature-large { grid-column: span 2; }
     .feature-icon {
-      width: 40px; height: 40px; border-radius: 11px; background: var(--accent-soft);
-      color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
+      width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,0.08);
+      color: #ffffff; display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
       transition: transform 0.4s var(--ease), background 0.4s var(--ease);
     }
     .feature-icon svg { width: 20px; height: 20px; }
-    .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-6deg); background: var(--accent); color: #fff; }
+    .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-6deg); background: #ffffff; color: #000000; }
     .feature-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.015em; }
     .feature-desc { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.55; }
     .feature-stack { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
-    .pill {
-      font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255,255,255,0.06);
-      padding: 5px 11px; border-radius: 7px; color: var(--text-secondary);
-    }
+    .pill { font-family: var(--font-mono); font-size: 0.72rem; background: rgba(255,255,255,0.06); padding: 5px 11px; border-radius: 7px; color: var(--text-secondary); }
 
     /* ===== Project grid ===== */
     .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .card { border-radius: var(--radius-l); display: flex; flex-direction: column; overflow: hidden; }
     .card-media {
       height: 108px; display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(145deg, rgba(10,132,255,0.14), rgba(10,132,255,0.02));
+      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
       border-bottom: 1px solid var(--surface-border);
     }
-    .card-media svg { width: 36px; height: 36px; color: var(--accent); opacity: 0.9; transition: transform 0.4s var(--ease); }
-    .card:hover .card-media svg { transform: scale(1.12); }
+    .card-media svg { width: 36px; height: 36px; color: var(--text); opacity: 0.9; transition: transform 0.4s var(--ease); }
+    .card:hover .card-media svg { transform: scale(1.12); color: #ffffff; }
     .card-body { padding: 20px; flex-grow: 1; }
     .card-title { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 6px; }
     .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -255,299 +277,156 @@
       background: rgba(255,255,255,0.08); border-radius: var(--radius-pill); font-weight: 500; font-size: 0.85rem;
       transition: background 0.2s var(--ease), color 0.2s var(--ease);
     }
-    .card:hover .card-btn { background: var(--accent); color: #fff; }
+    .card:hover .card-btn { background: #ffffff; color: #000000; }
 
-    /* ===== Timeline ===== */
-    .timeline { position: relative; max-width: 700px; margin: 0 auto; padding-left: 26px; }
-    .timeline::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--surface-border); }
-    .timeline-item { position: relative; padding: 0 0 32px 24px; }
-    .timeline-item:last-child { padding-bottom: 0; }
-    .timeline-dot {
-      position: absolute; left: -24px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
+    /* ===== Превосходящие возможности (без кривых линий, с иконками и крупным номером) ===== */
+    .caps { position: relative; }
+    .caps-track {
+      display: flex; gap: 14px; overflow-x: auto;
+      scroll-snap-type: x mandatory; scrollbar-width: none;
+      border-radius: var(--radius-l);
     }
-    .timeline-item.active .timeline-dot { animation: dot-pop 0.5s var(--ease); }
-    @keyframes dot-pop {
-      0% { transform: scale(0.4); box-shadow: 0 0 0 0 var(--accent-soft); }
-      60% { transform: scale(1.3); }
-      100% { transform: scale(1); box-shadow: 0 0 0 4px var(--accent-soft); }
-    }
-    .timeline-version { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); display: block; margin-bottom: 4px; }
-    .timeline-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 7px; letter-spacing: -0.015em; }
-    .timeline-desc { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.55; }
-    .timeline-date { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-tertiary); float: right; }
+    .caps-track::-webkit-scrollbar { display: none; }
 
-    /* ===== Reviews ===== */
-    .reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .review-card { border-radius: var(--radius-l); padding: 26px; display: flex; flex-direction: column; gap: 14px; }
-    .review-stars { color: var(--accent); font-size: 0.85rem; letter-spacing: 2px; }
-    .review-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.55; flex-grow: 1; }
-    .review-author { display: flex; align-items: center; gap: 10px; }
-    .review-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
-    .review-name { font-size: 0.84rem; font-weight: 600; }
-    .review-role { font-size: 0.73rem; color: var(--text-tertiary); }
-
-    /* ===== Support Section ===== */
-    .support-layout { display: grid; grid-template-columns: 340px 1fr; gap: 40px; align-items: start; }
-    
-    .support-sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .support-card {
-      display: flex; flex-direction: column; gap: 8px; padding: 20px;
-      border-radius: var(--radius-l); background: var(--bg-elevated);
-      border: 1px solid var(--surface-border); transition: all 0.3s var(--ease);
-      cursor: pointer; text-align: left;
-    }
-    .support-card:hover { border-color: var(--accent); background: var(--surface-hover); }
-    
-    .support-card-header { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.98rem; }
-    .support-card-header svg { width: 20px; height: 20px; color: var(--text-secondary); }
-    .support-card:hover .support-card-header svg { color: var(--accent); }
-    
-    .support-card p { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; }
-    .support-card .link-arrow { font-size: 0.8rem; font-weight: 500; color: var(--text); margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; }
-    .support-card:hover .link-arrow { color: var(--accent); }
-
-    /* FAQ Right Side */
-    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .faq-item { 
-      border-radius: var(--radius-m); background: var(--bg-elevated); border: 1px solid var(--surface-border);
-      overflow: hidden; transition: 0.3s var(--ease); 
-    }
-    .faq-item:hover { border-color: var(--surface-border); background: var(--surface-hover); }
-    .faq-question { 
-      padding: 18px 20px; font-size: 0.9rem; font-weight: 500; cursor: pointer; 
-      display: flex; justify-content: space-between; align-items: center; 
-    }
-    .faq-question .num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-tertiary); margin-right: 12px; }
-    
-    .faq-answer { 
-      max-height: 0; overflow: hidden; padding: 0 20px 0 48px; 
-      font-size: 0.85rem; color: var(--text-secondary); transition: max-height 0.4s var(--ease), padding 0.4s var(--ease); line-height: 1.55; 
-    }
-    .faq-item.active .faq-answer { max-height: 220px; padding-bottom: 18px; }
-    .faq-icon { 
-      transition: transform 0.3s var(--ease); flex-shrink: 0; margin-left: 12px; 
-      color: var(--text-tertiary); font-weight: 300; font-size: 1.2rem;
-      width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;
-      border-radius: 50%; border: 1px solid var(--surface-border);
-    }
-    .faq-item:hover .faq-icon { border-color: var(--text-secondary); color: var(--text); }
-    .faq-item.active .faq-icon { transform: rotate(45deg); color: var(--accent); border-color: var(--accent); }
-
-    /* =========================================
-       BASE KNOWLEDGE
-       ========================================= */
-    .kb-overlay {
-      position: fixed; inset: 0; z-index: 1000; display: none; background: rgba(0,0,0,0.6);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      align-items: center; justify-content: center; padding: 24px;
-    }
-    .kb-overlay.open { display: flex; }
-    
-    .kb-modal {
-      width: 100%; max-width: 1200px; height: 85vh; max-height: 850px;
-      background: #0d0d0f; border: 1px solid rgba(255,255,255,0.1);
-      border-radius: var(--radius-l); display: flex; overflow: hidden;
-      box-shadow: 0 40px 100px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05) inset;
-      transform: scale(0.98) translateY(10px); opacity: 0; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .kb-overlay.open .kb-modal { transform: scale(1) translateY(0); opacity: 1; }
-    
-    .kb-sidebar {
-      width: 320px; background: #08080a; border-right: 1px solid rgba(255,255,255,0.06);
-      padding: 32px 24px; display: flex; flex-direction: column; overflow-y: auto;
-    }
-    .kb-sidebar-header {
-      font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; 
-      letter-spacing: 0.1em; color: var(--text-tertiary); margin-bottom: 20px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .kb-sidebar-header svg { width: 16px; height: 16px; color: var(--text-tertiary); }
-    
-    .kb-search-wrapper { position: relative; margin-bottom: 24px; }
-    .kb-search-wrapper svg {
-      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-      width: 16px; height: 16px; color: var(--text-tertiary); pointer-events: none;
-    }
-    .kb-search {
-      width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 8px; padding: 10px 14px 10px 40px; color: var(--text); font-size: 0.9rem; font-family: var(--font);
-      transition: all 0.3s;
-    }
-    .kb-search:focus { outline: none; border-color: var(--accent); background: rgba(255,255,255,0.06); }
-    
-    .kb-nav { display: flex; flex-direction: column; gap: 8px; }
-    
-    .kb-nav-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; border-radius: 8px; font-size: 0.9rem; color: var(--text-secondary);
-      cursor: pointer; transition: all 0.2s; text-align: left; font-weight: 500;
-      background: #000000;
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    .kb-nav-item:hover { background: #111111; border-color: rgba(255,255,255,0.3); color: var(--text); }
-    .kb-nav-item.active { 
-      background: #000000; 
-      border: 1px solid #ffffff; 
-      color: #ffffff; 
-      box-shadow: 0 0 10px rgba(255,255,255,0.1); 
-    }
-    
-    .kb-nav-count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-tertiary); }
-    
-    .kb-main {
-      flex-grow: 1; padding: 48px 64px; overflow-y: auto; position: relative;
-      background: linear-gradient(180deg, #111113 0%, #0d0d0f 100%);
-    }
-    .kb-close {
-      position: absolute; top: 32px; right: 32px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text-secondary); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1rem;
-      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
-    }
-    .kb-close:hover { background: rgba(255,255,255,0.12); color: var(--text); transform: rotate(90deg); }
-    
-    .kb-title { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
-    .kb-desc { color: var(--text-secondary); font-size: 1rem; margin-bottom: 40px; }
-    
-    #kb-articles-container { display: flex; flex-direction: column; gap: 12px; }
-
-    .kb-article {
-      background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;
-      overflow: hidden; transition: all 0.3s;
-    }
-    .kb-article:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
-    
-    .kb-article-header {
-      padding: 22px 24px; font-size: 1.05rem; font-weight: 500; cursor: pointer;
-      display: flex; align-items: flex-start; gap: 20px; color: var(--text);
-    }
-    .kb-article-num { 
-      font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-tertiary); 
-      padding-top: 2px; width: 24px;
-    }
-    .kb-article-title { flex-grow: 1; line-height: 1.4; }
-    .kb-article-icon { color: var(--text-tertiary); transition: transform 0.3s; }
-    
-    .kb-article-body {
-      max-height: 0; overflow: hidden; padding: 0 24px 0 68px;
-      font-size: 0.95rem; color: var(--text-secondary); line-height: 1.65;
-      transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), padding 0.4s;
-    }
-    .kb-article-body strong { color: var(--text); font-weight: 500; }
-    .kb-article.active { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); }
-    .kb-article.active .kb-article-body { max-height: 300px; padding-bottom: 24px; }
-    .kb-article.active .kb-article-icon { transform: rotate(45deg); color: var(--accent); }
-    
-    .kb-empty {
-      text-align: center; color: var(--text-tertiary); padding: 40px 0; font-size: 0.95rem;
+    .cap {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      position: relative;
+      overflow: hidden;
+      min-height: 360px;
+      padding: 44px;
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-l);
+      background: radial-gradient(600px circle at 85% 20%, rgba(255,255,255,0.06), transparent 55%), rgba(8,8,10,0.88);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
     }
 
-    /* =========================================
-       Review Modal & Toast
-       ========================================= */
-    .modal-overlay {
-      position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center;
-      padding: 20px; background: rgba(0, 0, 0, 0.7);
+    .cap:hover {
+      border-color: rgba(255,255,255,0.2);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
-    .modal-overlay.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 420px; border-radius: var(--radius-l); padding: 30px;
-      max-height: 90vh; overflow-y: auto; background: var(--bg-elevated);
-      border: 1px solid var(--surface-border); position: relative;
-    }
-    .modal-close {
-      position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.08); border: none;
-      color: var(--text-secondary); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 0.85rem;
-      transition: background 0.2s, color 0.2s;
-    }
-    .modal-close:hover { background: rgba(255,255,255,0.16); color: var(--text); }
-    .modal-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.02em; }
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 0.76rem; color: var(--text-tertiary); margin-bottom: 7px; }
-    .form-group input, .form-group textarea {
-      width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--surface-border);
-      border-radius: var(--radius-s); padding: 11px 13px; color: var(--text); font-family: var(--font);
-      font-size: 0.92rem; resize: vertical; transition: border-color 0.2s;
-    }
-    .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
-    .rating-input { display: flex; gap: 6px; }
-    .rating-star { background: none; border: none; font-size: 1.5rem; color: rgba(255,255,255,0.18); cursor: pointer; transition: color 0.2s, transform 0.15s; line-height: 1; padding: 0; }
-    .rating-star:hover { transform: scale(1.15); }
-    .rating-star.selected { color: var(--accent); }
-    .submit-btn { width: 100%; justify-content: center; margin-top: 4px; }
 
-    .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
-      background: var(--text); color: var(--bg); padding: 11px 22px; border-radius: var(--radius-pill);
-      font-size: 0.82rem; font-weight: 500; z-index: 1100; opacity: 0; pointer-events: none;
-      transition: opacity 0.3s, transform 0.3s;
+    /* Верхний правый декор: иконка + огромный номер */
+    .cap-decor {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      pointer-events: none;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .site-footer { border-top: 1px solid var(--surface-border); padding: 48px 24px 40px; text-align: center; color: var(--text-tertiary); font-size: 0.8rem; }
-    .footer-signature { font-family: var(--font-serif); font-style: italic; font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 14px; }
-    .footer-accent { color: var(--accent); font-style: normal; font-family: var(--font); font-weight: 600; }
+    .cap-big-num {
+      font-family: var(--font-mono);
+      font-size: clamp(4rem, 9vw, 6.2rem);
+      font-weight: 700;
+      line-height: 1;
+      color: rgba(255, 255, 255, 0.08);
+      letter-spacing: -0.04em;
+      user-select: none;
+    }
+
+    .cap-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.1), 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .cap-icon-box svg {
+      width: 30px;
+      height: 30px;
+      stroke-width: 1.7;
+    }
+
+    .cap-num { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-tertiary); margin-bottom: 12px; position: relative; }
+    .cap h3 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); letter-spacing: -0.025em; line-height: 1.12; margin-bottom: 12px; max-width: 620px; position: relative; }
+    .cap p { color: var(--text-secondary); max-width: 520px; position: relative; }
+
+    .caps-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; }
+    .caps-arrow { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--surface-border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 1.1rem; cursor: pointer; transition: all 0.25s; }
+    .caps-arrow:hover { background: #fff; color: #000; }
+    .caps-arrow:disabled { opacity: 0.3; pointer-events: none; }
+    .caps-dots { display: flex; gap: 8px; }
+    .caps-dot { width: 8px; height: 8px; border: 0; border-radius: 8px; background: rgba(255,255,255,0.2); cursor: pointer; transition: width 0.3s; padding: 0; }
+    .caps-dot.active { width: 26px; background: #fff; }
+
+    /* ===== Цены / Профиль / Партнёрство ===== */
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .info-card { border: 1px solid var(--surface-border); border-radius: var(--radius-l); padding: 32px; background: rgba(8,8,10,0.85); scroll-margin-top: 70px; }
+    .info-card small { font-family: var(--font-mono); color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.08em; }
+    .info-card h3 { font-size: 1.7rem; margin: 10px 0; }
+    .info-card p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    /* ===== Подвал ===== */
+    .site-footer { border-top: 1px solid var(--surface-border); padding: 56px 24px 32px; color: var(--text-tertiary); font-size: 0.82rem; scroll-margin-top: 52px; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--surface-border); }
+    .footer-top p { max-width: 310px; margin: 16px 0; line-height: 1.6; }
+    .footer-social { display: flex; gap: 8px; flex-wrap: wrap; }
+    .footer-social > * { border: 1px solid var(--surface-border); border-radius: 10px; padding: 7px 14px; color: var(--text); }
+    .footer-col { display: flex; flex-direction: column; gap: 14px; }
+    .footer-col h4 { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; }
+    .footer-col a { color: var(--text-secondary); font-size: 0.88rem; }
+    .footer-col a:hover, .footer-social a:hover { color: #fff; border-color: #fff; }
+    .soon { opacity: 0.45; }
+    .footer-bottom { padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+    .burger { display: none; background: none; border: 0; color: var(--text); font-size: 1.3rem; cursor: pointer; padding: 4px 6px; }
 
     .magnetic { transition: transform 0.2s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease); }
-
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
     .reveal.active { opacity: 1; transform: translateY(0); }
 
-    .feature-card, .card, .review-card, .stat-box {
-      opacity: 0; transform: translateY(18px) scale(0.98);
-      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
-    }
-    .reveal.active .feature-card, .reveal.active .card, .reveal.active .review-card, .reveal.active .stat-box {
-      opacity: 1; transform: translateY(0) scale(1);
-    }
-    .reveal.active .feature-card:nth-child(1), .reveal.active .card:nth-child(1), .reveal.active .review-card:nth-child(1), .reveal.active .stat-box:nth-child(1) { transition-delay: 0.02s; }
-    .reveal.active .feature-card:nth-child(2), .reveal.active .card:nth-child(2), .reveal.active .review-card:nth-child(2), .reveal.active .stat-box:nth-child(2) { transition-delay: 0.09s; }
-    .reveal.active .feature-card:nth-child(3), .reveal.active .card:nth-child(3), .reveal.active .review-card:nth-child(3), .reveal.active .stat-box:nth-child(3) { transition-delay: 0.16s; }
+    .feature-card, .card, .stat-box { opacity: 0; transform: translateY(18px) scale(0.98); transition: opacity 0.55s var(--ease), transform 0.55s var(--ease); }
+    .reveal.active .feature-card, .reveal.active .card, .reveal.active .stat-box { opacity: 1; transform: translateY(0) scale(1); }
+    .reveal.active .feature-card:nth-child(1), .reveal.active .card:nth-child(1), .reveal.active .stat-box:nth-child(1) { transition-delay: 0.02s; }
+    .reveal.active .feature-card:nth-child(2), .reveal.active .card:nth-child(2), .reveal.active .stat-box:nth-child(2) { transition-delay: 0.09s; }
+    .reveal.active .feature-card:nth-child(3), .reveal.active .card:nth-child(3), .reveal.active .stat-box:nth-child(3) { transition-delay: 0.16s; }
     .reveal.active .feature-card:nth-child(4), .reveal.active .card:nth-child(4), .reveal.active .stat-box:nth-child(4) { transition-delay: 0.23s; }
     .reveal.active .feature-card:nth-child(5) { transition-delay: 0.3s; }
 
     @media (max-width: 1100px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .feature-grid { grid-template-columns: 1fr 1fr; }
       .feature-large { grid-column: span 2; }
       .grid { grid-template-columns: repeat(2, 1fr); }
-      .reviews-grid { grid-template-columns: 1fr 1fr; }
-      .support-layout { grid-template-columns: 1fr; }
-      
-      .kb-modal { flex-direction: column; }
-      .kb-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--surface-border); padding: 20px; }
-      .kb-main { padding: 32px; }
     }
-
     @media (max-width: 768px) {
-      .nav-links { display: none; }
+      .burger { display: block; }
+      .nav-links { display: none; position: absolute; top: 52px; left: 0; right: 0; flex-direction: column; gap: 18px; padding: 20px 22px; background: rgba(0,0,0,0.96); border-bottom: 1px solid var(--surface-border); }
+      .nav-links.open { display: flex; }
+      .nav-link { font-size: 1rem; }
       .hero { padding: 120px 20px 70px; }
-      .stats-grid { grid-template-columns: 1fr 1fr; }
-      .feature-grid { grid-template-columns: 1fr; }
+      .stats-grid, .feature-grid, .grid, .info-grid { grid-template-columns: 1fr; }
       .feature-large { grid-column: span 1; }
-      .grid { grid-template-columns: 1fr; }
-      .reviews-grid { grid-template-columns: 1fr; }
-      .faq-grid { grid-template-columns: 1fr; }
-      .timeline-date { float: none; display: block; margin-top: 3px; }
+      .cap { padding: 28px; min-height: 380px; }
+      .cap-decor { top: 20px; right: 20px; gap: 12px; }
+      .cap-icon-box { width: 50px; height: 50px; border-radius: 12px; }
+      .cap-icon-box svg { width: 24px; height: 24px; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .footer-top > :first-child { grid-column: span 2; }
       :root { --blur: 12px; }
       .header-actions .btn { padding: 7px 12px; font-size: 0.72rem; }
-      .faq-answer { padding-left: 20px; }
-      .kb-article-body { padding-left: 24px; }
     }
-
     @media (max-width: 480px) {
       .hero-title { font-size: 2.3rem; }
       .hero-actions { flex-direction: column; width: 100%; }
       .btn-lg { width: 100%; }
     }
-
-    @media (hover: none) {
-      .glass::before { display: none; }
-    }
-
+    @media (hover: none) { .glass::before { display: none; } }
     @media (prefers-reduced-motion: reduce) {
       .reveal { transition: none; opacity: 1; transform: none; }
-      .feature-card, .card, .review-card, .stat-box { transition: none; opacity: 1; transform: none; }
+      .feature-card, .card, .stat-box { transition: none; opacity: 1; transform: none; }
       .ambient { transition: none; }
       .hero-title .word > span { transition: none; transform: none; }
       .marquee-track { animation: none; }
@@ -557,6 +436,17 @@
   </style>
 </head>
 <body>
+
+  <!-- ЭКРАН ВХОДА С РИСУЮЩЕЙСЯ НАДПИСЬЮ -->
+  <div id="intro-overlay" title="Нажмите, чтобы пропустить">
+    <canvas id="intro-canvas"></canvas>
+    <div class="intro-skip">Нажмите, чтобы пропустить</div>
+  </div>
+
+  <!-- ФОН -->
+  <canvas id="space-canvas"></canvas>
+  <div class="tech-grid"></div>
+  <div class="space-vignette"></div>
 
   <div class="scroll-progress" id="scroll-progress"></div>
   <div class="ambient"></div>
@@ -571,82 +461,15 @@
       <nav class="nav-links">
         <a href="#about" class="nav-link">О нас</a>
         <a href="#projects" class="nav-link">Проекты</a>
-        <a href="#changelog" class="nav-link">Обновления</a>
-        <a href="#reviews" class="nav-link">Отзывы</a>
+        <a href="#features" class="nav-link">Возможности</a>
         <a href="#support" class="nav-link">Поддержка</a>
       </nav>
       <div class="header-actions">
-        <button type="button" class="btn btn-ghost" id="open-review-btn">Оставить отзыв</button>
+        <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">☰</button>
         <a href="https://t.me/The_bloody_canal" target="_blank" rel="noopener" class="btn btn-primary">Телеграм</a>
       </div>
     </div>
   </header>
-
-  <!-- Модалка отзыва -->
-  <div class="modal-overlay" id="review-modal-overlay">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
-      <button type="button" class="modal-close" id="review-modal-close" aria-label="Закрыть">✕</button>
-      <h3 class="modal-title" id="review-modal-title">Оставить отзыв</h3>
-      <form id="review-form">
-        <div class="form-group">
-          <label for="review-name">Имя</label>
-          <input type="text" id="review-name" maxlength="40" placeholder="Как вас зовут" required>
-        </div>
-        <div class="form-group">
-          <label>Оценка</label>
-          <div class="rating-input" id="rating-input">
-            <button type="button" class="rating-star" data-value="1">★</button>
-            <button type="button" class="rating-star" data-value="2">★</button>
-            <button type="button" class="rating-star" data-value="3">★</button>
-            <button type="button" class="rating-star" data-value="4">★</button>
-            <button type="button" class="rating-star" data-value="5">★</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="review-text">Отзыв</label>
-          <textarea id="review-text" maxlength="280" rows="4" placeholder="Расскажите о своём опыте"></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary btn-lg submit-btn">Опубликовать</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- БАЗА ЗНАНИЙ -->
-  <div class="kb-overlay" id="kb-overlay">
-    <div class="kb-modal" role="dialog" aria-modal="true">
-      <div class="kb-sidebar">
-        <div class="kb-sidebar-header">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-          База знаний
-        </div>
-        
-        <div class="kb-search-wrapper">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" class="kb-search" id="kb-search-input" placeholder="Поиск по вопросам...">
-        </div>
-        
-        <div class="kb-nav">
-          <button class="kb-nav-item active" data-category="general">Общее</button>
-          <button class="kb-nav-item" data-category="bloody">Bloody Teeth Menu</button>
-          <button class="kb-nav-item" data-category="telephonia">Telephonia</button>
-          <button class="kb-nav-item" data-category="utilmod">UtilMod</button>
-          <button class="kb-nav-item" data-category="chess">Chess</button>
-          <button class="kb-nav-item" data-category="install">Установка и запуск</button>
-        </div>
-      </div>
-      
-      <div class="kb-main">
-        <button class="kb-close" id="kb-close" title="Закрыть">✕</button>
-        
-        <h2 class="kb-title" id="kb-title">Общее</h2>
-        <p class="kb-desc" id="kb-desc">Ответы на базовые вопросы о наших проектах.</p>
-        
-        <div id="kb-articles-container">
-          <!-- Статьи будут рендериться через JS -->
-        </div>
-      </div>
-    </div>
-  </div>
 
   <main>
     <section class="hero" id="hero">
@@ -667,10 +490,9 @@
 
     <section id="stats" class="section reveal">
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-value" data-count="5000" data-suffix="+">0</div><div class="stat-label">Пользователей</div></div>
-        <div class="stat-box"><div class="stat-value" data-count="4" data-suffix="">0</div><div class="stat-label">Активных проектов</div></div>
-        <div class="stat-box"><div class="stat-value" data-count="37" data-suffix="">0</div><div class="stat-label">Релизов и патчей</div></div>
-        <div class="stat-box"><div class="stat-value" data-count="99" data-suffix="%">0</div><div class="stat-label">Аптайм канала</div></div>
+        <div class="stat-box"><div class="stat-value" data-count="4">0</div><div class="stat-label">Проекта</div></div>
+        <div class="stat-box"><div class="stat-value" data-count="0" data-suffix=" ₽">0</div><div class="stat-label">Цена всех программ</div></div>
+        <div class="stat-box"><div class="stat-value" data-count="0">0</div><div class="stat-label">Регистраций и аккаунтов на сайте</div></div>
       </div>
     </section>
 
@@ -707,7 +529,7 @@
         <div class="feature-card glass">
           <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
           <h3 class="feature-title">Комьюнити</h3>
-          <p class="feature-desc">Более 5000 пользователей. Мы слушаем фидбек и выпускаем обновления каждую неделю.</p>
+          <p class="feature-desc">Мы слушаем фидбек и дорабатываем софт по вашим отзывам.</p>
         </div>
       </div>
     </section>
@@ -721,154 +543,599 @@
       <div class="grid" id="projects-grid"></div>
     </section>
 
-    <section id="changelog" class="section reveal">
+    <section id="features" class="section reveal">
       <div class="section-header">
-        <span class="section-kicker">03 — Журнал</span>
-        <h2 class="section-title">История <em>обновлений</em></h2>
-        <p class="section-desc">Что изменилось в последних версиях и что мы готовим дальше.</p>
+        <span class="section-kicker">03 — Что умеем</span>
+        <h2 class="section-title">Превосходящие <em>возможности</em></h2>
+        <p class="section-desc">Листайте вправо и влево.</p>
       </div>
-      <div class="timeline" id="changelog-timeline"></div>
+      <div class="caps">
+        <div class="caps-track" id="caps-track" tabindex="0">
+          <article class="cap">
+            <div class="cap-decor">
+              <div class="cap-big-num">01</div>
+              <div class="cap-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"></path><line x1="2" y1="20" x2="2.01" y2="20"></line></svg>
+              </div>
+            </div>
+            <div class="cap-num">01 — Fortnite</div>
+            <h3>Ниже пинг в Fortnite</h3>
+            <p>Bloody Teeth Menu помогает уменьшить задержку, чтобы игра быстрее отзывалась на ваши действия. Внутри есть встроенный прокси.</p>
+          </article>
+
+          <article class="cap">
+            <div class="cap-decor">
+              <div class="cap-big-num">02</div>
+              <div class="cap-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </div>
+            </div>
+            <div class="cap-num">02 — Fortnite и Minecraft</div>
+            <h3>Больше FPS</h3>
+            <p>Плавная картинка в обеих играх: Bloody Teeth Menu для Fortnite, UtilMod для Minecraft.</p>
+          </article>
+
+          <article class="cap">
+            <div class="cap-decor">
+              <div class="cap-big-num">03</div>
+              <div class="cap-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+              </div>
+            </div>
+            <div class="cap-num">03 — Telephonia</div>
+            <h3>Общение после тяжёлого дня</h3>
+            <p>Соберите друзей, создайте свой сервер и поговорите голосом или в чате.</p>
+          </article>
+
+          <article class="cap">
+            <div class="cap-decor">
+              <div class="cap-big-num">04</div>
+              <div class="cap-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1H5v-1z"></path><path d="M7 18V9l4-6 1 3 2-3 1 5-3 10"></path></svg>
+              </div>
+            </div>
+            <div class="cap-num">04 — Chess</div>
+            <h3>Партия без интернета</h3>
+            <p>Шахматы против ИИ или с другом за одним компьютером. Спокойный отдых без рекламы.</p>
+          </article>
+
+          <article class="cap">
+            <div class="cap-decor">
+              <div class="cap-big-num">05</div>
+              <div class="cap-icon-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+              </div>
+            </div>
+            <div class="cap-num">05 — Всё бесплатно</div>
+            <h3>Скачал и запустил</h3>
+            <p>Не нужно платить и заводить аккаунт.</p>
+          </article>
+        </div>
+        <div class="caps-nav">
+          <button class="caps-arrow" id="caps-prev" aria-label="Назад">←</button>
+          <div class="caps-dots" id="caps-dots"></div>
+          <button class="caps-arrow" id="caps-next" aria-label="Вперёд">→</button>
+        </div>
+      </div>
     </section>
 
-    <section id="reviews" class="section reveal">
-      <div class="section-header">
-        <span class="section-kicker">04 — Голоса</span>
-        <h2 class="section-title">Отзывы <em>пользователей</em></h2>
-        <p class="section-desc">Что говорят те, кто уже пользуется нашим софтом.</p>
-      </div>
-      <div class="reviews-grid" id="reviews-grid"></div>
-    </section>
-
-    <section id="support" class="section reveal">
-      <div class="section-header">
-        <span class="section-kicker">05 — Помощь</span>
-        <h2 class="section-title">Нужна <em>помощь?</em></h2>
-        <p class="section-desc">Ответы на самые частые вопросы. Если чего-то не хватает — напишите нам.</p>
-      </div>
-      
-      <div class="support-layout">
-        <div class="support-sidebar">
-          <a href="https://discord.gg/example" target="_blank" class="support-card">
-            <div class="support-card-header">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-              Связаться в Discord
-            </div>
-            <p>Живой чат, конфиги и помощь от команды и сообщества.</p>
-            <div class="link-arrow">Открыть Discord <span>→</span></div>
-          </a>
-          
-          <a href="https://t.me/BloodyTeeth1" target="_blank" class="support-card">
-            <div class="support-card-header">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
-              Связаться в Telegram
-            </div>
-            <p>Поддержка в личных сообщениях: @BloodyTeeth1.</p>
-            <div class="link-arrow">Открыть Telegram <span>→</span></div>
-          </a>
-
-          <div class="support-card" id="open-kb-btn">
-            <div class="support-card-header">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-              Открыть базу знаний
-            </div>
-            <p>Ответы на частые вопросы о проектах, установке и работе софта.</p>
-            <div class="link-arrow">Открыть базу знаний <span>→</span></div>
-          </div>
-        </div>
-
-        <!-- ОБНОВЛЕННЫЙ FAQ -->
-        <div class="faq-grid">
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">01</span> Как установить Bloody Teeth Menu на Fortnite? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Скачайте архив с нашего сайта, распакуйте и запустите лоадер от имени администратора. Затем откройте Fortnite и нажмите клавишу Insert (или ту, что указана в настройках) для вызова оверлея.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">02</span> Чем Telephonia отличается от Discord? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Telephonia — это наш аналог. Он потребляет в 2 раза меньше оперативной памяти, не требует обновлений каждую неделю и гарантирует максимальную приватность ваших переписок.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">03</span> Какая версия Minecraft нужна для UtilMod? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Наш мод работает на базе загрузчика <strong>Fabric 26.2</strong>. Убедитесь, что вы установили соответствующую версию Forge/Fabric и Java перед запуском игры.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">04</span> В чем фишка вашего клиента Chess? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Это нативный десктопный клиент для Windows. Он работает абсолютно без интернета, весит всего 11 МБ и имеет темный минималистичный интерфейс без рекламы.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">05</span> Где скачать последние версии программ? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Все актуальные версии находятся в разделе «Проекты» на этом сайте. Мы загружаем файлы на безопасные сервера GitHub.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">06</span> Лоадер не запускается, что делать? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Добавьте папку с программой в исключения вашего антивируса (Windows Defender), запустите файл от имени администратора и проверьте наличие библиотек C++.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">07</span> Какие системные требования? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Для всех наших программ достаточно Windows 10/11 (64-bit), 8 ГБ ОЗУ и стабильного интернет-соединения.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">08</span> Есть ли в файлах вирусы? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Нет, каждый файл проверяется вручную перед загрузкой. Если антивирус ругается, это ложное срабатывание из-за специфики файлов (например, .exe).</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">09</span> Могут ли забанить в Fortnite за меню? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Bloody Teeth Menu использует внешний оверлей и не внедряется в память игры, что делает его безопасным. Однако мы не даем 100% гарантии от блокировок.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">10</span> Как часто выходят обновления? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Мы стараемся выпускать патчи каждую неделю или сразу после выхода обновлений Fortnite и Minecraft.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">11</span> Где хранить конфиги для Bloody Teeth Menu? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Конфиги сохраняются в папке с самой программой. Вы можете скопировать их на флешку или отправить другу.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">12</span> Можно ли использовать софт на двух ПК? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Нет, лицензия привязывается к одному железу (HWID). При смене ПК вам нужно будет сбросить ключ через поддержку.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">13</span> Что делать при ошибке "Crash"? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Проверьте целостность файлов игры, обновите драйвера видеокарты и убедитесь, что используете последнюю версию нашего софта.</div>
-          </div>
-          <div class="faq-item">
-            <div class="faq-question"><span class="num">14</span> Как связаться с поддержкой? <span class="faq-icon">+</span></div>
-            <div class="faq-answer">Напишите нам в Telegram (@BloodyTeeth1) или в Discord. Мы отвечаем в течение 1-2 часов.</div>
-          </div>
-        </div>
+    <section class="section reveal">
+      <div class="info-grid">
+        <div class="info-card" id="price"><small>Цены</small><h3>Бесплатно</h3><p>О цене и речи быть не может: весь наш продукт бесплатный.</p></div>
+        <div class="info-card" id="profile"><small>Профиль</small><h3>Анонимность</h3><p>Аккаунт не нужен, и это бесплатно.</p></div>
+        <div class="info-card" id="partners"><small>Партнёрство</small><h3>Скоро</h3><p>Пока не можем себе позволить, но скоро.</p></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <p class="footer-signature">Спроектировано и собрано вручную — <span class="footer-accent">BloodyTeeth</span></p>
-    <p>&copy; <span id="year"></span> BloodyTeeth. Все права защищены.</p>
+  <footer class="site-footer" id="support">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <a href="#" class="logo" style="color:var(--text)">◇ BloodyTeeth</a>
+          <p>Программы и модификации для игр и общения. Всё бесплатно.</p>
+          <div class="footer-social">
+            <a href="https://t.me/The_bloody_canal" target="_blank" rel="noopener">Telegram</a>
+            <span class="soon">Discord · скоро</span>
+            <span class="soon">YouTube · скоро</span>
+          </div>
+        </div>
+        <nav class="footer-col"><h4>Продукт</h4><a href="#features">Возможности</a><a href="#price">Цены</a><a href="#profile">Профиль</a><a href="#partners">Партнёрство</a></nav>
+        <nav class="footer-col"><h4>Сообщество</h4><span class="soon">Discord</span><span class="soon">YouTube</span><a href="https://t.me/The_bloody_canal" target="_blank" rel="noopener">Telegram</a><a href="https://t.me/BloodyTeeth1" target="_blank" rel="noopener">Поддержка</a></nav>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span id="year"></span> BloodyTeeth. Все права защищены.</span>
+        <span>Не связан с Epic Games, Mojang или Microsoft</span>
+      </div>
+    </div>
   </footer>
 
   <script>
     'use strict';
 
-    const IS_TOUCH = matchMedia('(hover: none)').matches;
-    const PREFERS_REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const IS_FINE_POINTER = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const PREFERS_REDUCED_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('year').textContent = new Date().getFullYear();
       renderProjects();
-      renderChangelog();
-      renderReviews();
-      initAccordions();
+      initCaps();
+      initBurger();
       initScrollReveal();
       initScrollProgress();
       initCounters();
-      initReviewModal();
       initHeaderScroll();
       initAmbientParallax();
-      initTimelineReveal();
       initHeroReveal();
       renderMarquee();
-      initKBModal();
+      initSpaceBackground();
+      initIntroDrawing();
       if (IS_FINE_POINTER) { initSpotlight(); initMagnetic(); }
     });
+
+    // ==========================================
+    // ГУСТОЙ ДВИЖУЩИЙСЯ КАЛЬЯННЫЙ ТУМАН + РАССЕИВАНИЕ У КУРСОРА
+    // ==========================================
+    function initSpaceBackground() {
+      const canvas = document.getElementById('space-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, dpr;
+      let stars = [], dust = [], smokeSprites = [], smokeLayers = [];
+
+      const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+
+      function mulberry32(seed) {
+        return function() {
+          let t = seed += 0x6D2B79F5;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function posMod(n, m) { return ((n % m) + m) % m; }
+
+      function createHookahSmokeSprite(seed) {
+        const size = 512;
+        const rand = mulberry32(seed);
+
+        function makeNoiseGrid(n) {
+          const g = new Float32Array(n * n);
+          for (let i = 0; i < g.length; i++) g[i] = rand();
+          return g;
+        }
+
+        function sampleGrid(g, n, x, y) {
+          const ix = Math.floor(x), iy = Math.floor(y);
+          const x0 = posMod(ix, n), y0 = posMod(iy, n);
+          const x1 = (x0 + 1) % n, y1 = (y0 + 1) % n;
+          const fx = x - ix, fy = y - iy;
+          const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+          const a = g[y0 * n + x0], b = g[y0 * n + x1];
+          const c = g[y1 * n + x0], d = g[y1 * n + x1];
+          return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+        }
+
+        const grids = [
+          { g: makeNoiseGrid(8),  n: 8,  freq: 1.0, amp: 0.50 },
+          { g: makeNoiseGrid(16), n: 16, freq: 2.2, amp: 0.28 },
+          { g: makeNoiseGrid(32), n: 32, freq: 4.8, amp: 0.15 },
+          { g: makeNoiseGrid(32), n: 32, freq: 9.5, amp: 0.07 }
+        ];
+
+        const off = document.createElement('canvas');
+        off.width = off.height = size;
+        const octx = off.getContext('2d');
+        const imgData = octx.createImageData(size, size);
+        const data = imgData.data;
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const nx = (x / size) * 2 - 1;
+            const ny = (y / size) * 2 - 1;
+            const dist = Math.sqrt(nx * nx + ny * ny);
+            if (dist >= 0.94) continue;
+            const edgeMask = Math.pow(Math.max(0, 1 - (dist / 0.94)), 1.45);
+            if (edgeMask <= 0.001) continue;
+
+            const warpX = sampleGrid(grids[1].g, grids[1].n, x * 0.025, y * 0.025) - 0.5;
+            const warpY = sampleGrid(grids[1].g, grids[1].n, x * 0.025 + 5.1, y * 0.025 + 2.3) - 0.5;
+
+            let fbm = 0;
+            const ux = (x / size) * 4 + warpX * 1.6;
+            const uy = (y / size) * 4 + warpY * 1.6;
+
+            for (let o = 0; o < grids.length; o++) {
+              const oct = grids[o];
+              fbm += sampleGrid(oct.g, oct.n, ux * oct.freq, uy * oct.freq) * oct.amp;
+            }
+
+            let density = Math.max(0, (fbm - 0.26) / 0.74);
+            density = Math.pow(density, 1.65) * edgeMask;
+
+            const alpha = Math.min(255, Math.floor(density * 255));
+            const idx = (y * size + x) * 4;
+            data[idx] = 215;
+            data[idx + 1] = 220;
+            data[idx + 2] = 232;
+            data[idx + 3] = alpha;
+          }
+        }
+
+        octx.putImageData(imgData, 0, 0);
+        return off;
+      }
+
+      function setup() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const isMobile = W < 768;
+        const starCount = isMobile ? 60 : Math.min(160, Math.floor((W * H) / 10000));
+        stars = Array.from({ length: starCount }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.0 + 0.25,
+          baseAlpha: Math.random() * 0.5 + 0.15,
+          twinkleSpeed: Math.random() * 1.4 + 0.3,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        dust = Array.from({ length: isMobile ? 10 : 22 }, () => ({
+          x: Math.random() * W, y: Math.random() * H,
+          r: Math.random() * 1.1 + 0.4,
+          vx: (Math.random() - 0.5) * 0.12,
+          vy: (Math.random() - 0.5) * 0.12,
+          alpha: Math.random() * 0.22 + 0.06
+        }));
+
+        if (!smokeSprites.length) {
+          smokeSprites = [
+            createHookahSmokeSprite(101),
+            createHookahSmokeSprite(202),
+            createHookahSmokeSprite(303),
+            createHookahSmokeSprite(404)
+          ];
+
+          smokeLayers = [
+            { si: 0, x: 0.22, y: 0.30, scale: 2.0, fx: 0.11, fy: 0.09, fx2: 0.05, fy2: 0.07, phase: 0.2, alpha: 0.62, rotSpeed: 0.045, dir: 1, pulse: 0.22, parallax: 0.35 },
+            { si: 1, x: 0.78, y: 0.38, scale: 2.3, fx: 0.09, fy: 0.12, fx2: 0.04, fy2: 0.06, phase: 1.7, alpha: 0.56, rotSpeed: -0.038, dir: -1, pulse: 0.18, parallax: 0.42 },
+            { si: 2, x: 0.48, y: 0.76, scale: 2.1, fx: 0.13, fy: 0.08, fx2: 0.06, fy2: 0.09, phase: 3.1, alpha: 0.52, rotSpeed: 0.052, dir: 1, pulse: 0.25, parallax: 0.30 },
+            { si: 3, x: 0.16, y: 0.82, scale: 1.7, fx: 0.10, fy: 0.14, fx2: 0.05, fy2: 0.08, phase: 4.4, alpha: 0.46, rotSpeed: -0.03, dir: -1, pulse: 0.20, parallax: 0.28 },
+            { si: 1, x: 0.74, y: 0.14, scale: 1.8, fx: 0.12, fy: 0.10, fx2: 0.07, fy2: 0.05, phase: 2.6, alpha: 0.48, rotSpeed: 0.04, dir: 1, pulse: 0.22, parallax: 0.38 },
+            { si: 0, x: 0.50, y: 0.44, scale: 2.5, fx: 0.08, fy: 0.11, fx2: 0.04, fy2: 0.06, phase: 5.2, alpha: 0.40, rotSpeed: -0.025, dir: -1, pulse: 0.16, parallax: 0.45 },
+            { si: 3, x: 0.88, y: 0.74, scale: 1.6, fx: 0.14, fy: 0.09, fx2: 0.06, fy2: 0.07, phase: 0.9, alpha: 0.38, rotSpeed: 0.035, dir: 1, pulse: 0.19, parallax: 0.25 }
+          ];
+        }
+      }
+
+      window.addEventListener('resize', setup);
+      window.addEventListener('mousemove', (e) => {
+        mouse.tx = e.clientX; mouse.ty = e.clientY;
+        if (!mouse.active) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; }
+      }, { passive: true });
+      window.addEventListener('mouseleave', () => { mouse.active = false; });
+      window.addEventListener('touchmove', (e) => {
+        if (!e.touches.length) return;
+        mouse.tx = e.touches[0].clientX; mouse.ty = e.touches[0].clientY;
+        if (!mouse.active) { mouse.x = mouse.tx; mouse.y = mouse.ty; mouse.active = true; }
+      }, { passive: true });
+      window.addEventListener('touchend', () => { mouse.active = false; });
+
+      setup();
+      let start = performance.now();
+
+      function draw(now) {
+        const t = (now - start) * 0.001;
+        if (mouse.active) {
+          mouse.x += (mouse.tx - mouse.x) * 0.12;
+          mouse.y += (mouse.ty - mouse.y) * 0.12;
+        }
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < smokeLayers.length; i++) {
+          const layer = smokeLayers[i];
+          const sprite = smokeSprites[layer.si];
+
+          const driftX = Math.sin(t * layer.fx + layer.phase) * (W * 0.15)
+                       + Math.cos(t * layer.fx2 + layer.phase * 1.7) * (W * 0.08);
+          const driftY = Math.cos(t * layer.fy + layer.phase * 0.8) * (H * 0.11)
+                       + Math.sin(t * layer.fy2 + layer.phase * 2.1) * (H * 0.06);
+
+          const parallaxX = mouse.active ? (mouse.x - W / 2) * 0.08 * layer.parallax : 0;
+          const parallaxY = mouse.active ? (mouse.y - H / 2) * 0.08 * layer.parallax : 0;
+
+          const px = layer.x * W + driftX - parallaxX;
+          const py = layer.y * H + driftY - parallaxY;
+
+          const rot = t * layer.rotSpeed * layer.dir + layer.phase;
+          const pulse = 1 + Math.sin(t * layer.pulse + layer.phase) * 0.07;
+          const size = Math.max(W, H) * 1.05 * layer.scale * pulse;
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(rot);
+          ctx.globalAlpha = layer.alpha * (0.82 + 0.18 * Math.sin(t * 0.45 + i * 1.3));
+          ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+          ctx.restore();
+        }
+
+        if (mouse.active) {
+          const clearRadius = Math.min(230, Math.max(140, W * 0.13));
+          const breath = 1 + Math.sin(t * 2.8) * 0.04;
+          const R = clearRadius * breath;
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+          const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, R);
+          grad.addColorStop(0, 'rgba(0, 0, 0, 0.75)');
+          grad.addColorStop(0.35, 'rgba(0, 0, 0, 0.44)');
+          grad.addColorStop(0.68, 'rgba(0, 0, 0, 0.15)');
+          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, R, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const d of dust) {
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < -10) d.x = W + 10;
+          if (d.x > W + 10) d.x = -10;
+          if (d.y < -10) d.y = H + 10;
+          if (d.y > H + 10) d.y = -10;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${d.alpha})`;
+          ctx.fill();
+        }
+
+        for (const s of stars) {
+          const twinkle = 0.5 + 0.5 * Math.sin(t * s.twinkleSpeed + s.phase);
+          ctx.globalAlpha = s.baseAlpha * twinkle;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    // ==========================================
+    // ВСТУПИТЕЛЬНАЯ АНИМАЦИЯ: РИСУЕМ BloodyTeeth ВРУЧНУЮ
+    // ==========================================
+    function initIntroDrawing() {
+      const overlay = document.getElementById('intro-overlay');
+      const canvas = document.getElementById('intro-canvas');
+      const ctx = canvas.getContext('2d');
+      let skipped = false;
+
+      function finishIntro() {
+        if (skipped) return;
+        skipped = true;
+        overlay.classList.add('hidden');
+        setTimeout(() => { overlay.style.display = 'none'; }, 900);
+      }
+
+      overlay.addEventListener('click', finishIntro);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === ' ') finishIntro();
+      }, { once: true });
+
+      if (PREFERS_REDUCED_MOTION) { finishIntro(); return; }
+
+      const OW = 1000, OH = 320;
+      const off = document.createElement('canvas');
+      off.width = OW; off.height = OH;
+      const octx = off.getContext('2d');
+
+      function buildContours() {
+        octx.clearRect(0, 0, OW, OH);
+        octx.fillStyle = '#ffffff';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.font = '500 148px "Great Vibes", "Fraunces", Georgia, serif';
+        octx.fillText('BloodyTeeth', OW / 2, OH / 2 + 8);
+
+        const img = octx.getImageData(0, 0, OW, OH);
+        const data = img.data;
+        const step = 3;
+        const cols = Math.floor(OW / step);
+        const rows = Math.floor(OH / step);
+        const grid = new Uint8Array(cols * rows);
+
+        for (let gy = 0; gy < rows; gy++) {
+          for (let gx = 0; gx < cols; gx++) {
+            const px = gx * step, py = gy * step;
+            grid[gy * cols + gx] = data[(py * OW + px) * 4 + 3] > 110 ? 1 : 0;
+          }
+        }
+
+        const visited = new Uint8Array(cols * rows);
+        const contours = [];
+        const dirs = [[-1,0],[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1]];
+
+        function isFilled(x, y) {
+          if (x < 0 || y < 0 || x >= cols || y >= rows) return 0;
+          return grid[y * cols + x];
+        }
+
+        for (let y = 1; y < rows - 1; y++) {
+          for (let x = 1; x < cols - 1; x++) {
+            const id = y * cols + x;
+            if (!grid[id] || visited[id]) continue;
+            if (isFilled(x - 1, y) && isFilled(x + 1, y) && isFilled(x, y - 1) && isFilled(x, y + 1)) continue;
+
+            const path = [];
+            let cx = x, cy = y, dir = 0, steps = 0;
+            const maxSteps = cols * rows * 2;
+
+            do {
+              visited[cy * cols + cx] = 1;
+              path.push({ x: cx * step, y: cy * step });
+              let found = false;
+              for (let k = 0; k < 8; k++) {
+                const nd = (dir + 6 + k) % 8;
+                const nx = cx + dirs[nd][0], ny = cy + dirs[nd][1];
+                if (isFilled(nx, ny)) {
+                  cx = nx; cy = ny; dir = nd; found = true; break;
+                }
+              }
+              if (!found) break;
+              steps++;
+            } while ((cx !== x || cy !== y) && steps < maxSteps);
+
+            if (path.length > 14) contours.push(path);
+          }
+        }
+
+        function smooth(points, iterations) {
+          let pts = points;
+          for (let it = 0; it < iterations; it++) {
+            const next = [];
+            const len = pts.length;
+            for (let i = 0; i < len; i++) {
+              const p0 = pts[i], p1 = pts[(i + 1) % len];
+              next.push({ x: p0.x * 0.75 + p1.x * 0.25, y: p0.y * 0.75 + p1.y * 0.25 });
+              next.push({ x: p0.x * 0.25 + p1.x * 0.75, y: p0.y * 0.25 + p1.y * 0.75 });
+            }
+            pts = next;
+          }
+          return pts;
+        }
+
+        contours.sort((a, b) => Math.min(...a.map(p => p.x)) - Math.min(...b.map(p => p.x)));
+
+        return contours.map(c => {
+          const sm = smooth(c, 2);
+          let bestIdx = 0, bestScore = Infinity;
+          for (let i = 0; i < sm.length; i++) {
+            const score = sm[i].x + sm[i].y * 0.15;
+            if (score < bestScore) { bestScore = score; bestIdx = i; }
+          }
+          return [...sm.slice(bestIdx), ...sm.slice(0, bestIdx)];
+        });
+      }
+
+      let contours = [], introStart = 0, textReady = false;
+
+      function render(now) {
+        if (skipped) return;
+        if (!introStart) introStart = now;
+        const elapsed = (now - introStart) * 0.001;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = window.innerWidth, H = window.innerHeight;
+
+        if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+          canvas.width = W * dpr; canvas.height = H * dpr;
+          canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+        }
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        if (!textReady || !contours.length) { requestAnimationFrame(render); return; }
+
+        const scale = Math.min(W * 0.82 / OW, H * 0.5 / OH, 1.15);
+        const ox = (W - OW * scale) / 2;
+        const oy = (H - OH * scale) / 2;
+
+        const drawDuration = 2.15;
+        const rawT = Math.min(elapsed / drawDuration, 1);
+        const t = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
+
+        let totalLen = 0;
+        const contourLens = contours.map(c => {
+          let l = 0;
+          for (let i = 1; i < c.length; i++) l += Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y);
+          totalLen += l; return l;
+        });
+
+        const targetLen = totalLen * t;
+        let acc = 0, penX = 0, penY = 0;
+
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.lineWidth = 2.0 / scale;
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.45)';
+        ctx.shadowBlur = 9;
+
+        for (let ci = 0; ci < contours.length; ci++) {
+          const c = contours[ci], len = contourLens[ci];
+          if (acc > targetLen) break;
+          const remain = targetLen - acc;
+          ctx.beginPath();
+          ctx.moveTo(c[0].x, c[0].y);
+          penX = c[0].x; penY = c[0].y;
+          let local = 0;
+          for (let i = 1; i < c.length; i++) {
+            const seg = Math.hypot(c[i].x - c[i - 1].x, c[i].y - c[i - 1].y);
+            if (local + seg <= remain) {
+              ctx.lineTo(c[i].x, c[i].y);
+              penX = c[i].x; penY = c[i].y;
+              local += seg;
+            } else {
+              const part = (remain - local) / (seg || 1);
+              penX = c[i - 1].x + (c[i].x - c[i - 1].x) * part;
+              penY = c[i - 1].y + (c[i].y - c[i - 1].y) * part;
+              ctx.lineTo(penX, penY);
+              break;
+            }
+          }
+          ctx.stroke();
+          acc += len;
+        }
+        ctx.restore();
+
+        if (rawT < 1) {
+          const px = ox + penX * scale, py = oy + penY * scale;
+          const glow = ctx.createRadialGradient(px, py, 0, px, py, 24);
+          glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+          glow.addColorStop(0.3, 'rgba(255,255,255,0.35)');
+          glow.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(px - 9, py); ctx.lineTo(px + 9, py);
+          ctx.moveTo(px, py - 9); ctx.lineTo(px, py + 9);
+          ctx.stroke();
+        }
+
+        if (elapsed >= drawDuration + 0.95) { finishIntro(); return; }
+        requestAnimationFrame(render);
+      }
+
+      const fontPromise = document.fonts && document.fonts.load
+        ? Promise.race([document.fonts.load('500 148px "Great Vibes"'), new Promise(res => setTimeout(res, 700))])
+        : Promise.resolve();
+
+      fontPromise.then(() => {
+        setTimeout(() => {
+          if (skipped) return;
+          contours = buildContours();
+          textReady = true;
+          requestAnimationFrame(render);
+        }, 80);
+      });
+    }
 
     function initHeroReveal() {
       const hero = document.getElementById('hero');
@@ -879,8 +1146,7 @@
     function renderMarquee() {
       const track = document.getElementById('marquee-track');
       if (!track) return;
-      const items = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(t => `<span class="marquee-item">${t}</span>`).join('');
-      track.innerHTML = items;
+      track.innerHTML = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(t => `<span class="marquee-item">${t}</span>`).join('');
     }
 
     function initMagnetic() {
@@ -923,20 +1189,8 @@
       }, { passive: true });
     }
 
-    function initTimelineReveal() {
-      const items = document.querySelectorAll('.timeline-item');
-      if (!items.length) return;
-      if (PREFERS_REDUCED_MOTION) { items.forEach(i => i.classList.add('active')); return; }
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) { entry.target.classList.add('active'); observer.unobserve(entry.target); }
-        });
-      }, { threshold: 0.5 });
-      items.forEach(i => observer.observe(i));
-    }
-
     function initSpotlight() {
-      document.querySelectorAll('.feature-card.glass, .card.glass, .review-card.glass, .support-card').forEach(el => {
+      document.querySelectorAll('.feature-card.glass, .card.glass').forEach(el => {
         el.classList.add('spotlight');
         el.addEventListener('mousemove', (e) => {
           const rect = el.getBoundingClientRect();
@@ -951,7 +1205,7 @@
     const PROJECTS_DATA = [
       { 
         title: "Bloody Teeth Menu", 
-        desc: "Расширенное меню с продвинутыми настройками для Fortnite. Плавная работа и стабильный результат.", 
+        desc: "Понижает пинг и повышает FPS в Fortnite. Есть встроенный прокси.", 
         tags: ["Windows", "EXE"], 
         link: "https://github.com/bloodyteeth1/BT/releases/download/v1.0/Blooth_Teeth_Menu.4.1.zip", 
         size: "92 MB", 
@@ -1003,74 +1257,40 @@
       `).join('');
     }
 
-    const CHANGELOG_DATA = [
-      { version: "v2.4.3", date: "13 дек 2026", title: "Обновление 4.1", desc: "Исправлены мелкие баги, улучшена стабильность оверлея и обновлена система обхода." },
-      { version: "v2.4.2", date: "12 дек 2026", title: "Обновление Bloody Teeth Menu", desc: "Добавлены новые настройки графики, исправлены баги с оверлеем и оптимизирована работа в фоне." },
-      { version: "v2.4.1", date: "5 дек 2026", title: "Оптимизация производительности", desc: "Снижено потребление памяти на 18%, ускорен запуск, исправлены редкие вылеты при долгой работе в фоне." },
-      { version: "v2.4.0", date: "21 ноя 2026", title: "Обновлённый интерфейс", desc: "Полностью переработан визуал меню: новая тёмная тема, плавные анимации, поддержка кастомных цветовых схем." }
-    ];
-
-    function renderChangelog() {
-      const el = document.getElementById('changelog-timeline');
-      el.innerHTML = CHANGELOG_DATA.map(item => `
-        <div class="timeline-item">
-          <div class="timeline-dot"></div>
-          <span class="timeline-date">${item.date}</span>
-          <span class="timeline-version">${item.version}</span>
-          <div class="timeline-title">${item.title}</div>
-          <p class="timeline-desc">${item.desc}</p>
-        </div>
-      `).join('');
-    }
-
-    const REVIEWS_DATA = [
-      { name: "Денис К.", role: "Пользователь с 2025", text: "Пользуюсь уже полгода — ни одного зависания, обновления выходят стабильно.", stars: 5 },
-      { name: "Артём В.", role: "Minecraft-игрок", text: "UtilMod реально поднял FPS на слабом ПК. Установка заняла пару минут.", stars: 5 },
-      { name: "Игорь П.", role: "Постоянный пользователь", text: "Интерфейс приятный, работает без лагов даже в фоне.", stars: 4 }
-    ];
-
-    const REVIEWS_STORAGE_KEY = 'bt_user_reviews';
-    function getLocalReviews() {
-      try { const raw = localStorage.getItem(REVIEWS_STORAGE_KEY); return raw ? JSON.parse(raw) : []; }
-      catch (e) { return []; }
-    }
-    function saveLocalReview(review) {
-      try {
-        const reviews = getLocalReviews();
-        reviews.unshift(review);
-        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(reviews.slice(0, 50)));
-      } catch (e) {}
-    }
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    function renderReviews() {
-      const el = document.getElementById('reviews-grid');
-      const all = [...getLocalReviews(), ...REVIEWS_DATA];
-      el.innerHTML = all.map(r => `
-        <div class="review-card glass">
-          <div class="review-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div>
-          <p class="review-text">${escapeHtml(r.text)}</p>
-          <div class="review-author">
-            <img class="review-avatar" loading="lazy" src="https://ui-avatars.com/api/?name=${encodeURIComponent(r.name)}&background=1a1a1d&color=0a84ff&rounded=true&size=80" alt="${escapeHtml(r.name)}">
-            <div><div class="review-name">${escapeHtml(r.name)}</div><div class="review-role">${escapeHtml(r.role)}</div></div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function initAccordions() {
-      document.querySelectorAll('.faq-question').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = btn.parentElement;
-          const isActive = item.classList.contains('active');
-          document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
-          if (!isActive) item.classList.add('active');
-        });
+    function initCaps() {
+      const track = document.getElementById('caps-track');
+      const slides = [...track.children];
+      const dots = document.getElementById('caps-dots');
+      const prev = document.getElementById('caps-prev');
+      const next = document.getElementById('caps-next');
+      const step = () => slides[0].offsetWidth + 14;
+      const index = () => Math.round(track.scrollLeft / step());
+      const go = i => track.scrollTo({ left: i * step(), behavior: PREFERS_REDUCED_MOTION ? 'auto' : 'smooth' });
+      slides.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.className = 'caps-dot';
+        b.setAttribute('aria-label', 'Слайд ' + (i + 1));
+        b.onclick = () => go(i);
+        dots.appendChild(b);
       });
+      function update() {
+        const i = index();
+        [...dots.children].forEach((d, n) => d.classList.toggle('active', n === i));
+        prev.disabled = i === 0;
+        next.disabled = i === slides.length - 1;
+      }
+      prev.onclick = () => go(index() - 1);
+      next.onclick = () => go(index() + 1);
+      track.addEventListener('scroll', update, { passive: true });
+      update();
+    }
+
+    function initBurger() {
+      const btn = document.getElementById('burger');
+      const nav = document.querySelector('.nav-links');
+      const set = open => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); };
+      btn.onclick = () => set(!nav.classList.contains('open'));
+      nav.addEventListener('click', () => set(false));
     }
 
     function initScrollReveal() {
@@ -1126,228 +1346,6 @@
         if (progress < 1) requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
-    }
-
-    function initReviewModal() {
-      const overlay = document.getElementById('review-modal-overlay');
-      const openBtn = document.getElementById('open-review-btn');
-      const closeBtn = document.getElementById('review-modal-close');
-      const form = document.getElementById('review-form');
-      const nameInput = document.getElementById('review-name');
-      const textInput = document.getElementById('review-text');
-      const stars = document.querySelectorAll('.rating-star');
-      let selectedRating = 0;
-
-      function openModal() { overlay.classList.add('open'); document.body.style.overflow = 'hidden'; nameInput.focus(); }
-      function closeModal() { overlay.classList.remove('open'); document.body.style.overflow = ''; }
-
-      openBtn.addEventListener('click', openModal);
-      closeBtn.addEventListener('click', closeModal);
-      overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
-
-      stars.forEach(star => {
-        star.addEventListener('click', () => {
-          selectedRating = parseInt(star.dataset.value, 10);
-          stars.forEach(s => s.classList.toggle('selected', parseInt(s.dataset.value, 10) <= selectedRating));
-        });
-      });
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = nameInput.value.trim();
-        const text = textInput.value.trim();
-        if (!name || !text || selectedRating < 1) {
-          if (selectedRating < 1) showToast('Выберите оценку от 1 до 5 звёзд');
-          return;
-        }
-        saveLocalReview({ name, role: 'Новый отзыв', text, stars: selectedRating });
-        renderReviews();
-        form.reset();
-        selectedRating = 0;
-        stars.forEach(s => s.classList.remove('selected'));
-        closeModal();
-        showToast('Спасибо! Ваш отзыв опубликован.');
-      });
-    }
-
-    // ==========================================
-    // БАЗА ЗНАНИЙ (РАБОЧАЯ)
-    // ==========================================
-    const KB_DATA = [
-      {
-        cat: 'general',
-        title: 'Что такое проекты BloodyTeeth?',
-        content: 'BloodyTeeth — это студия, разрабатывающая премиальный софт для гейминга и общения. В наш каталог входят: <strong>Bloody Teeth Menu</strong> (для Fortnite), <strong>Telephonia</strong> (аналог Discord) и <strong>UtilMod</strong> (универсальный мод для Minecraft).'
-      },
-      {
-        cat: 'bloody',
-        title: 'Для чего нужен Bloody Teeth Menu?',
-        content: 'Это продвинутый инструмент, по функционалу напоминающий Gear Up, но созданный специально для <strong>Fortnite</strong>. Программа предоставляет удобный оверлей, позволяет тонко настраивать графику и визуальные эффекты для максимального комфорта.'
-      },
-      {
-        cat: 'bloody',
-        title: 'Как установить Bloody Teeth Menu?',
-        content: 'Скачайте лоадер с нашего сайта, запустите его от имени администратора. После успешной установки зайдите в Fortnite и нажмите клавишу <strong>Insert</strong> для открытия меню на экране.'
-      },
-      {
-        cat: 'telephonia',
-        title: 'Что такое Telephonia и чем она лучше Discord?',
-        content: 'Это наш собственный <strong>аналог Discord</strong>. Легкий клиент для общения с голосовыми каналами и текстовыми чатами. Потребляет в 2 раза меньше оперативной памяти, не требует обновлений каждую неделю и гарантирует приватность переписок.'
-      },
-      {
-        cat: 'telephonia',
-        title: 'Как создать свой сервер в Telephonia?',
-        content: 'Откройте клиент, нажмите на плюсик в левой панели и выберите «Создать сервер». Пригласите друзей по уникальной ссылке или коду.'
-      },
-      {
-        cat: 'utilmod',
-        title: 'Что делает UtilMod?',
-        content: 'Это универсальный мод для Minecraft на базе <strong>Fabric 26.2</strong>. Он объединяет в себе оптимизацию FPS, улучшенный рендер, полезные интерфейсные фишки и настройки для комфортного геймплея.'
-      },
-      {
-        cat: 'utilmod',
-        title: 'Какая версия Minecraft нужна для UtilMod?',
-        content: 'Мод требует установленный загрузчик <strong>Fabric</strong> версии <strong>26.2</strong> и соответствующую версию Java. На других версиях игра может вылететь.'
-      },
-      {
-        cat: 'chess',
-        title: 'Как работает ваш клиент Chess?',
-        content: 'Это нативный десктопный клиент для Windows. Он работает абсолютно <strong>без интернета</strong>, весит всего 11 МБ и имеет темный минималистичный интерфейс без рекламы.'
-      },
-      {
-        cat: 'chess',
-        title: 'Поддерживает ли Chess игру по сети?',
-        content: 'На данный момент клиент рассчитан на игру с ИИ или с другом на одном компьютере (хотсит). Онлайн-режим находится в разработке.'
-      },
-      {
-        cat: 'install',
-        title: 'Как часто выходят обновления?',
-        content: 'Мы стараемся выпускать патчи каждую неделю или сразу после выхода крупных обновлений в играх (например, новый сезон в Fortnite или патч в Minecraft).'
-      },
-      {
-        cat: 'install',
-        title: 'Windows Defender ругается на файлы.',
-        content: 'Из-за специфики неподписанных .exe файлов антивирус может выдавать ложное срабатывание. Добавьте папку с программой в исключения.'
-      }
-    ];
-
-    let currentCategory = 'general';
-    let currentSearchQuery = '';
-
-    function initKBModal() {
-      const overlay = document.getElementById('kb-overlay');
-      const openBtn = document.getElementById('open-kb-btn');
-      const closeBtn = document.getElementById('kb-close');
-      const searchInput = document.getElementById('kb-search-input');
-      const navItems = document.querySelectorAll('.kb-nav-item');
-      const titleEl = document.getElementById('kb-title');
-      const descEl = document.getElementById('kb-desc');
-
-      const catTitles = {
-        'general': 'Общее',
-        'bloody': 'Bloody Teeth Menu (Fortnite)',
-        'telephonia': 'Telephonia (Аналог Discord)',
-        'utilmod': 'UtilMod (Minecraft)',
-        'chess': 'Chess (Шахматы)',
-        'install': 'Установка и запуск'
-      };
-
-      const catDescs = {
-        'general': 'Ответы на базовые вопросы о студии и проектах.',
-        'bloody': 'Всё, что нужно знать о нашем меню для Fortnite.',
-        'telephonia': 'Инструкции по работе с клиентом для общения.',
-        'utilmod': 'Гайды и ответы по модификации для Minecraft.',
-        'chess': 'Вопросы по нативному клиенту шахмат.',
-        'install': 'Решение проблем с запуском и обновлением файлов.'
-      };
-
-      function renderArticles() {
-        const container = document.getElementById('kb-articles-container');
-        
-        let filtered = KB_DATA.filter(item => item.cat === currentCategory);
-        
-        if (currentSearchQuery) {
-          const query = currentSearchQuery.toLowerCase();
-          filtered = filtered.filter(item => 
-            item.title.toLowerCase().includes(query) || 
-            item.content.toLowerCase().includes(query)
-          );
-        }
-
-        if (filtered.length === 0) {
-          container.innerHTML = `<div class="kb-empty">По вашему запросу ничего не найдено.</div>`;
-          return;
-        }
-
-        container.innerHTML = filtered.map((item, index) => `
-          <div class="kb-article">
-            <div class="kb-article-header">
-              <div class="kb-article-num">${String(index + 1).padStart(2, '0')}</div>
-              <div class="kb-article-title">${item.title}</div>
-              <div class="kb-article-icon">+</div>
-            </div>
-            <div class="kb-article-body">
-              ${item.content}
-            </div>
-          </div>
-        `).join('');
-
-        container.querySelectorAll('.kb-article-header').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const article = btn.parentElement;
-            const isActive = article.classList.contains('active');
-            container.querySelectorAll('.kb-article').forEach(a => a.classList.remove('active'));
-            if (!isActive) article.classList.add('active');
-          });
-        });
-      }
-
-      openBtn.addEventListener('click', () => { 
-        overlay.classList.add('open'); 
-        document.body.style.overflow = 'hidden'; 
-        renderArticles();
-      });
-      
-      closeBtn.addEventListener('click', () => { 
-        overlay.classList.remove('open'); 
-        document.body.style.overflow = ''; 
-      });
-      
-      overlay.addEventListener('click', (e) => { 
-        if (e.target === overlay) {
-          overlay.classList.remove('open'); 
-          document.body.style.overflow = ''; 
-        }
-      });
-
-      searchInput.addEventListener('input', (e) => {
-        currentSearchQuery = e.target.value;
-        renderArticles();
-      });
-
-      navItems.forEach(item => {
-        item.addEventListener('click', () => {
-          navItems.forEach(i => i.classList.remove('active'));
-          item.classList.add('active');
-          
-          currentCategory = item.dataset.category;
-          
-          titleEl.textContent = catTitles[currentCategory];
-          descEl.textContent = catDescs[currentCategory];
-          
-          renderArticles();
-        });
-      });
-    }
-
-    function showToast(message) {
-      let toast = document.querySelector('.toast');
-      if (!toast) { toast = document.createElement('div'); toast.className = 'toast'; document.body.appendChild(toast); }
-      toast.textContent = message;
-      requestAnimationFrame(() => toast.classList.add('show'));
-      clearTimeout(toast._hideTimer);
-      toast._hideTimer = setTimeout(() => toast.classList.remove('show'), 2800);
     }
   </script>
 </body>

@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>BloodyTeeth</title>
   <meta name="description" content="BloodyTeeth — программное обеспечение и модификации.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#05070a">
 
-  <!-- ИКОНКА (FAVICON) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238ec76b'/%3E%3Ctext x='32' y='45' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23000000'/%3E%3Ccircle cx='90' cy='90' r='80' fill='%238ec76b'/%3E%3Ctext x='90' y='124' font-family='Arial,Helvetica,sans-serif' font-size='104' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
+  <!--
+    ИКОНКА (SVG-реконструкция твоего аватара — белый гексагональный лабиринт на чёрном).
+    Если хочешь вставить ровно свой PNG-файл: сохрани его как avatar.png рядом с этим html
+    и замени href ниже на "avatar.png"
+  -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Cpath d='M100 24L166 62Q172 66 172 74V126Q172 134 166 138L100 176L34 138Q28 134 28 126V74Q28 66 34 62Z' fill='%23fff' stroke='%23fff' stroke-width='14' stroke-linejoin='round'/%3E%3Cg fill='none' stroke='%23000' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 72C64 50 86 46 98 60C110 74 118 48 150 68'/%3E%3Cpath d='M118 54C126 70 132 88 114 98C96 108 80 102 70 116C60 130 76 144 94 138'/%3E%3Cpath d='M50 78C56 98 76 98 88 112C100 126 88 146 72 154C56 162 46 146 42 126'/%3E%3Cpath d='M158 76C142 74 132 88 140 102C148 116 136 128 120 122C104 116 100 130 110 146C120 162 104 170 92 174'/%3E%3Cpath d='M62 58C76 68 80 82 68 92C56 102 44 98 36 90' stroke-width='12'/%3E%3Cpath d='M144 64C130 72 128 86 140 96C152 106 162 102 170 94' stroke-width='12'/%3E%3Cpath d='M100 174C96 156 116 150 126 140C136 130 152 134 168 126' stroke-width='12'/%3E%3Cpath d='M44 134C58 130 68 136 78 148' stroke-width='11'/%3E%3Cpath d='M96 72C90 84 94 96 106 96' stroke-width='11'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='104' cy='82' r='5.5'/%3E%3Ccircle cx='78' cy='126' r='5.5'/%3E%3Ccircle cx='126' cy='100' r='5.5'/%3E%3Ccircle cx='56' cy='112' r='4.5'/%3E%3Ccircle cx='146' cy='144' r='4.5'/%3E%3Ccircle cx='82' cy='158' r='4.5'/%3E%3Ccircle cx='122' cy='64' r='4.5'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='200' height='200' rx='44' fill='%2305070a'/%3E%3Crect width='200' height='200' rx='44' fill='%23fff' mask='url(%23m)'/%3E%3Crect x='1' y='1' width='198' height='198' rx='43' fill='none' stroke='%23fff' stroke-opacity='0.14' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Cpath d='M100 24L166 62Q172 66 172 74V126Q172 134 166 138L100 176L34 138Q28 134 28 126V74Q28 66 34 62Z' fill='%23fff' stroke='%23fff' stroke-width='14' stroke-linejoin='round'/%3E%3Cg fill='none' stroke='%23000' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 72C64 50 86 46 98 60C110 74 118 48 150 68'/%3E%3Cpath d='M118 54C126 70 132 88 114 98C96 108 80 102 70 116C60 130 76 144 94 138'/%3E%3Cpath d='M50 78C56 98 76 98 88 112C100 126 88 146 72 154C56 162 46 146 42 126'/%3E%3Cpath d='M158 76C142 74 132 88 140 102C148 116 136 128 120 122C104 116 100 130 110 146C120 162 104 170 92 174'/%3E%3Cpath d='M62 58C76 68 80 82 68 92C56 102 44 98 36 90' stroke-width='12'/%3E%3Cpath d='M144 64C130 72 128 86 140 96C152 106 162 102 170 94' stroke-width='12'/%3E%3Cpath d='M100 174C96 156 116 150 126 140C136 130 152 134 168 126' stroke-width='12'/%3E%3Cpath d='M44 134C58 130 68 136 78 148' stroke-width='11'/%3E%3Cpath d='M96 72C90 84 94 96 106 96' stroke-width='11'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='104' cy='82' r='5.5'/%3E%3Ccircle cx='78' cy='126' r='5.5'/%3E%3Ccircle cx='126' cy='100' r='5.5'/%3E%3Ccircle cx='56' cy='112' r='4.5'/%3E%3Ccircle cx='146' cy='144' r='4.5'/%3E%3Ccircle cx='82' cy='158' r='4.5'/%3E%3Ccircle cx='122' cy='64' r='4.5'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='200' height='200' fill='%2305070a'/%3E%3Crect width='200' height='200' fill='%23fff' mask='url(%23m)'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +31,6 @@
       --text-tertiary: #6e6e73;
       --accent: #ffffff;
       --accent-soft: rgba(255, 255, 255, 0.14);
-      --brand-green: #8ec76b;
       --radius-s: 12px;
       --radius-m: 18px;
       --radius-l: 28px;
@@ -37,6 +40,9 @@
       --font-serif: 'Fraunces', Georgia, serif;
       --font-mono: 'JetBrains Mono', ui-monospace, monospace;
       --blur: 24px;
+
+      /* Иконка логотипа (та же SVG-реконструкция аватара) */
+      --logo-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Cpath d='M100 24L166 62Q172 66 172 74V126Q172 134 166 138L100 176L34 138Q28 134 28 126V74Q28 66 34 62Z' fill='%23fff' stroke='%23fff' stroke-width='14' stroke-linejoin='round'/%3E%3Cg fill='none' stroke='%23000' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 72C64 50 86 46 98 60C110 74 118 48 150 68'/%3E%3Cpath d='M118 54C126 70 132 88 114 98C96 108 80 102 70 116C60 130 76 144 94 138'/%3E%3Cpath d='M50 78C56 98 76 98 88 112C100 126 88 146 72 154C56 162 46 146 42 126'/%3E%3Cpath d='M158 76C142 74 132 88 140 102C148 116 136 128 120 122C104 116 100 130 110 146C120 162 104 170 92 174'/%3E%3Cpath d='M62 58C76 68 80 82 68 92C56 102 44 98 36 90' stroke-width='12'/%3E%3Cpath d='M144 64C130 72 128 86 140 96C152 106 162 102 170 94' stroke-width='12'/%3E%3Cpath d='M100 174C96 156 116 150 126 140C136 130 152 134 168 126' stroke-width='12'/%3E%3Cpath d='M44 134C58 130 68 136 78 148' stroke-width='11'/%3E%3Cpath d='M96 72C90 84 94 96 106 96' stroke-width='11'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Ccircle cx='104' cy='82' r='5.5'/%3E%3Ccircle cx='78' cy='126' r='5.5'/%3E%3Ccircle cx='126' cy='100' r='5.5'/%3E%3Ccircle cx='56' cy='112' r='4.5'/%3E%3Ccircle cx='146' cy='144' r='4.5'/%3E%3Ccircle cx='82' cy='158' r='4.5'/%3E%3Ccircle cx='122' cy='64' r='4.5'/%3E%3C/g%3E%3C/mask%3E%3C/defs%3E%3Crect width='200' height='200' rx='44' fill='%2305070a'/%3E%3Crect width='200' height='200' rx='44' fill='%23fff' mask='url(%23m)'/%3E%3Crect x='1' y='1' width='198' height='198' rx='43' fill='none' stroke='%23fff' stroke-opacity='0.14' stroke-width='2'/%3E%3C/svg%3E");
     }
 
     .grain {
@@ -150,14 +156,24 @@
       border-bottom-color: rgba(255,255,255,0.08);
       box-shadow: 0 1px 24px rgba(0,0,0,0.4);
     }
-    .logo svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s var(--ease); }
-    .logo:hover svg { transform: scale(1.14); filter: drop-shadow(0 0 8px rgba(142, 199, 107, 0.55)); }
     .header-inner {
       max-width: 1100px; margin: 0 auto; height: 100%;
       display: flex; justify-content: space-between; align-items: center; padding: 0 22px;
     }
-    .logo { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; }
-    .logo svg { width: 22px; height: 22px; display: block; flex-shrink: 0; }
+    .logo { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 9px; }
+    .logo-icon {
+      width: 24px; height: 24px; flex-shrink: 0; display: block;
+      background: var(--logo-icon) center/contain no-repeat;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s var(--ease);
+      /* Если хочешь ровно свой png: закомментируй строку выше и раскомментируй это:
+         background: url("avatar.png") center/cover no-repeat;
+         border-radius: 7px;
+      */
+    }
+    .logo:hover .logo-icon {
+      transform: scale(1.14);
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.45));
+    }
     .nav-links { display: flex; gap: 28px; }
     .nav-link { font-size: 0.78rem; font-weight: 400; color: var(--text-secondary); transition: color 0.2s var(--ease); }
     .nav-link:hover { color: var(--text); }
@@ -183,10 +199,10 @@
       display: inline-flex; align-items: center; gap: 8px;
     }
     .eyebrow::before {
-      content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand-green);
-      box-shadow: 0 0 0 3px rgba(142,199,107,0.2); animation: pulse-dot 2.4s ease-in-out infinite;
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.15); animation: pulse-dot 2.4s ease-in-out infinite;
     }
-    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px rgba(142,199,107,0.2); } 50% { box-shadow: 0 0 0 7px transparent; } }
+    @keyframes pulse-dot { 0%, 100% { box-shadow: 0 0 0 3px rgba(255,255,255,0.15); } 50% { box-shadow: 0 0 0 7px transparent; } }
 
     .hero-title {
       font-size: clamp(2.6rem, 7.4vw, 5.6rem); font-weight: 800; line-height: 1.02;
@@ -223,7 +239,7 @@
       font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-tertiary);
       letter-spacing: 0.04em; display: flex; align-items: center; gap: 10px; white-space: nowrap;
     }
-    .marquee-item::before { content: '◆'; color: var(--brand-green); font-size: 0.6rem; }
+    .marquee-item::before { content: '◆'; color: #ffffff; font-size: 0.6rem; }
     @keyframes marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
     /* ===== Sections ===== */
@@ -255,7 +271,7 @@
       transition: transform 0.4s var(--ease), background 0.4s var(--ease), color 0.4s var(--ease);
     }
     .feature-icon svg { width: 20px; height: 20px; }
-    .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-6deg); background: var(--brand-green); color: #000000; }
+    .feature-card:hover .feature-icon { transform: scale(1.1) rotate(-6deg); background: #ffffff; color: #000000; }
     .feature-title { font-size: 1.25rem; font-weight: 600; margin-bottom: 10px; letter-spacing: -0.015em; }
     .feature-desc { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.55; }
     .feature-stack { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
@@ -270,7 +286,7 @@
       border-bottom: 1px solid var(--surface-border);
     }
     .card-media svg { width: 36px; height: 36px; color: var(--text); opacity: 0.9; transition: transform 0.4s var(--ease); }
-    .card:hover .card-media svg { transform: scale(1.12); color: var(--brand-green); }
+    .card:hover .card-media svg { transform: scale(1.12); color: #ffffff; }
     .card-body { padding: 20px; flex-grow: 1; }
     .card-title { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 6px; }
     .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -283,7 +299,7 @@
       background: rgba(255,255,255,0.08); border-radius: var(--radius-pill); font-weight: 500; font-size: 0.85rem;
       transition: background 0.2s var(--ease), color 0.2s var(--ease);
     }
-    .card:hover .card-btn { background: var(--brand-green); color: #000000; }
+    .card:hover .card-btn { background: #ffffff; color: #000000; }
 
     /* ===== Превосходящие возможности ===== */
     .caps { position: relative; }
@@ -303,7 +319,7 @@
       padding: 44px;
       border: 1px solid var(--surface-border);
       border-radius: var(--radius-l);
-      background: radial-gradient(600px circle at 85% 20%, rgba(142,199,107,0.07), transparent 55%), rgba(8,8,10,0.88);
+      background: radial-gradient(600px circle at 85% 20%, rgba(255,255,255,0.06), transparent 55%), rgba(8,8,10,0.88);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -311,7 +327,7 @@
     }
 
     .cap:hover {
-      border-color: rgba(142,199,107,0.28);
+      border-color: rgba(255,255,255,0.2);
       box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
 
@@ -360,11 +376,11 @@
 
     .caps-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; }
     .caps-arrow { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--surface-border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 1.1rem; cursor: pointer; transition: all 0.25s; }
-    .caps-arrow:hover { background: var(--brand-green); color: #000; border-color: var(--brand-green); }
+    .caps-arrow:hover { background: #fff; color: #000; }
     .caps-arrow:disabled { opacity: 0.3; pointer-events: none; }
     .caps-dots { display: flex; gap: 8px; }
-    .caps-dot { width: 8px; height: 8px; border: 0; border-radius: 8px; background: rgba(255,255,255,0.2); cursor: pointer; transition: width 0.3s, background 0.3s; padding: 0; }
-    .caps-dot.active { width: 26px; background: var(--brand-green); }
+    .caps-dot { width: 8px; height: 8px; border: 0; border-radius: 8px; background: rgba(255,255,255,0.2); cursor: pointer; transition: width 0.3s; padding: 0; }
+    .caps-dot.active { width: 26px; background: #fff; }
 
     /* ===== Цены / Профиль / Партнёрство ===== */
     .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -383,7 +399,7 @@
     .footer-col { display: flex; flex-direction: column; gap: 14px; }
     .footer-col h4 { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; }
     .footer-col a { color: var(--text-secondary); font-size: 0.88rem; }
-    .footer-col a:hover, .footer-social a:hover { color: #fff; border-color: var(--brand-green); }
+    .footer-col a:hover, .footer-social a:hover { color: #fff; border-color: #fff; }
     .soon { opacity: 0.45; }
     .footer-bottom { padding-top: 24px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
@@ -460,10 +476,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a href="#" class="logo">
-        <svg viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="30" fill="#8ec76b"></circle>
-          <text x="32" y="45" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
-        </svg>
+        <span class="logo-icon" aria-hidden="true"></span>
         BloodyTeeth
       </a>
       <nav class="nav-links">
@@ -641,10 +654,7 @@
       <div class="footer-top">
         <div>
           <a href="#" class="logo" style="color:var(--text)">
-            <svg viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="30" fill="#8ec76b"></circle>
-              <text x="32" y="45" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
-            </svg>
+            <span class="logo-icon" aria-hidden="true"></span>
             BloodyTeeth
           </a>
           <p>Программы и модификации для игр и общения. Всё бесплатно.</p>
